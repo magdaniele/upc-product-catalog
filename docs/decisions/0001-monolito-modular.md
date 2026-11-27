@@ -1,6 +1,6 @@
 # ADR-0001: Monolito modular y límites de módulos
 
-**Estado:** Propuesta (pendiente de aprobación)
+**Estado:** Propuesta, aprobada conceptualmente en la revisión del 2026-11-27. Pasa a *Aceptada* cuando se implemente.
 **Fecha:** 2026-11-27
 **Decisores:** responsable técnico del proyecto
 
@@ -16,8 +16,9 @@
 1. **Una única aplicación NestJS** (`apps/api`) organizada como monolito modular. Bajo `src/modules/` hay un módulo de Nest por capacidad de negocio: `products`, `categories`, `subcategories`, `auth`, `catalog-import` y, opcional, `health`.
 2. La API pública de cada módulo son únicamente los providers que exporta en su `*.module.ts`. Todo lo demás es interno.
 3. Los módulos se comunican de forma síncrona y en proceso, mediante inyección de dependencias. El grafo de dependencias es acíclico.
-4. Cada tabla tiene un módulo dueño, y solo ese módulo la lee o la modifica. La excepción, documentada en ADR-0007, es la carga inicial.
+4. Cada tabla tiene un módulo dueño, y solo ese módulo la lee o la modifica. No hay excepciones: la carga inicial escribe a través de los servicios de aplicación de `categories`, `subcategories` y `products` (ADR-0007).
 5. `categories` y `subcategories` son módulos separados.
+6. `catalog-import` no depende de `auth`, porque es un proceso CLI sin autenticación. La entrada `src/load.ts` ejecuta la carga del catálogo y después la provisión de usuarios de `auth` (HU-01 #6).
 
 ## Opciones consideradas
 
@@ -43,7 +44,7 @@
 | Familiaridad | Media |
 
 **A favor:** aislamiento de despliegue.
-**En contra:** contradice las restricciones del proyecto, multiplica la infraestructura sin beneficio para el alcance y complica una carga que debe ser transaccional.
+**En contra:** contradice las restricciones del proyecto, multiplica la infraestructura sin beneficio para el alcance y convierte la carga inicial, que escribe en tablas de tres módulos, en un problema de consistencia distribuida.
 
 ### Opción C: Todo en `AppModule`, sin módulos de negocio
 
@@ -63,6 +64,7 @@
   - Cada entidad tiene su endpoint (`GET /categories` y `GET /categories/:categoryCode/subcategories`) y su consulta.
   - `subcategories` depende de `categories` para responder 404 si la categoría no existe.
   - `products` depende de ambos para validar que la subcategoría pertenece a la categoría.
+  - Además de su consulta, cada uno expone un alta idempotente (`ensure`) que solo usa la carga inicial. No hay endpoints de escritura.
   - Coste: un módulo pequeño más.
 - **Un único módulo `catalog`.** Tiene menos archivos, pero mezcla dos entidades y diluye de qué módulo es cada tabla. Es una alternativa válida si se prefiere reducir archivos.
 
@@ -73,14 +75,14 @@ El monolito modular da los límites que se esperan en una evaluación de arquite
 ## Consecuencias
 
 - **Más fácil:**
-  - Transacciones locales (la carga inicial).
+  - Llamadas en proceso entre módulos: la carga inicial usa directamente los servicios de aplicación de otros tres módulos.
   - Depuración y pruebas e2e.
   - Cambios en vivo durante la defensa.
 - **Más difícil:** nada relevante para este alcance.
-- **A revisar:** que `catalog-import` y `products` no dupliquen reglas.
+- **A revisar:** que `catalog-import` se limite a interpretar el CSV y delegue las reglas de productos en `ProductsService`, sin duplicarlas.
 
 ## Acciones
 
 1. [ ] Crear `src/modules/` y cada módulo a medida que se implemente su historia.
 2. [ ] Registrar los módulos en `AppModule`, que solo los compone.
-3. [ ] Comprobar en cada revisión que el grafo de dependencias sigue siendo acíclico (sin `forwardRef`).
+3. [ ] Comprobar en cada revisión que el grafo de dependencias sigue siendo acíclico (sin `forwardRef`) y que `catalog-import` no importa `auth` ni la infraestructura de otros módulos.

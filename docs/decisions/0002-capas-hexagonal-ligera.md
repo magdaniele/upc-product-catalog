@@ -1,6 +1,6 @@
 # ADR-0002: Capas por módulo: arquitectura hexagonal ligera
 
-**Estado:** Propuesta (pendiente de aprobación)
+**Estado:** Propuesta, aprobada conceptualmente en la revisión del 2026-11-27. Pasa a *Aceptada* cuando se implemente.
 **Fecha:** 2026-11-27
 **Decisores:** responsable técnico del proyecto
 
@@ -10,8 +10,8 @@
   - Productos: campos obligatorios, UPC válido y único, subcategoría que pertenece a la categoría y 404.
   - Autenticación.
   - Carga del CSV.
-- Categorías y subcategorías son datos de referencia de solo lectura.
-- Varios requisitos del enunciado son discutibles desde el punto de vista de la seguridad (ADR-0006) y pueden cambiar tras la revisión. Tienen que poder modificarse sin tocar las reglas de negocio.
+- Categorías y subcategorías son datos de referencia: la API solo los consulta y la carga inicial los crea.
+- Varios requisitos del enunciado son discutibles desde el punto de vista de la seguridad (ADR-0006). Se cumplen tal como están, pero una mitigación que se autorice más adelante debe poder aplicarse sin tocar las reglas de negocio.
 - HU-E1 pide pruebas automatizadas de las reglas de productos y de la autenticación.
 - La API compila a CommonJS y usa Jest.
 
@@ -24,9 +24,9 @@ Cada módulo se organiza en hasta cuatro capas (`domain/`, `application/`, `infr
 3. **Application solo usa los decoradores de inyección** de `@nestjs/common`. No lanza `HttpException` ni lee `process.env`.
 4. **Los puertos son clases abstractas**, que Nest acepta como token de inyección sin necesidad de `@Inject`.
    - Los de persistencia van en `domain/`.
-   - Los técnicos (firma JWT, hash, lector CSV) van en `application/`.
+   - Los técnicos (firma JWT, verificación de contraseñas, lector CSV) van en `application/`.
 5. **Hay un servicio de aplicación por módulo**, no una clase por caso de uso. Se divide si supera unas 200 líneas o mezcla responsabilidades.
-6. **Si una capa no tiene contenido, se omite.** `categories`, `subcategories` y `health` no tienen `domain/`.
+6. **Si una capa no tiene contenido, se omite.** No se crean capas, carpetas ni archivos vacíos (tampoco `.gitkeep`): cada carpeta nace con su primer archivo. `categories`, `subcategories` y `health` no tienen `domain/`, y `catalog-import` no tiene `presentation/` porque su entrada es `src/load.ts`.
 7. **Los mappers van en la frontera:** los de Prisma ↔ dominio en infrastructure, y los de dominio ↔ JSON en presentation. Los controladores nunca devuelven modelos de Prisma.
 8. **`*.module.ts` es la raíz de composición:** enlaza cada puerto con su adaptador.
 
