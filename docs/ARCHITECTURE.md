@@ -39,7 +39,7 @@ API REST de la prueba técnica *Catálogo de Productos UPC*. Carga `data/product
 
 ```text
 apps/api/
-├── prisma/schema.prisma        # generador + datasource; sin modelos
+├── prisma/                     # schema.prisma (modelo de HU-01) y migrations/
 ├── prisma7.config.ts           # configuración del CLI de Prisma 7.10
 ├── .env / .env.example         # DATABASE_URL (.env no se versiona)
 ├── src/
@@ -54,7 +54,7 @@ apps/api/
 
 - En la raíz están `docker-compose.yml` (PostgreSQL 16 y Adminer opcional), `data/productos.csv`, `docs/` (esta documentación), `ia/` (todavía sin contenido) y `apps/web` (sin cambios).
 - Lo único ya decidido e implementado es la persistencia con Prisma 7.10.1 ([ADR-0003](decisions/0003-persistencia-prisma-7.md), *Aceptada*).
-- Todavía no hay modelos, migraciones ni módulos funcionales.
+- El modelo de HU-01 (`categories`, `subcategories` y `products`) y su primera migración ya existen. Todavía no hay módulos funcionales.
 
 ## 3. Estilo: monolito modular
 
@@ -219,7 +219,7 @@ Aquí solo va código transversal que usen dos o más módulos y que no contenga
 
 - `src/prisma/` (existente) es la infraestructura compartida. `PrismaModule`, que no es global, exporta `PrismaService`. Cada módulo lo importa en su raíz de composición y solo lo usa desde `infrastructure/`.
 - Hay un repositorio por agregado o consulta, dentro del módulo dueño de la tabla. Los mappers Prisma ↔ dominio viven en el mismo `infrastructure/`.
-- El esquema es único (`apps/api/prisma/schema.prisma`). Las migraciones van en `apps/api/prisma/migrations` y se crean con `prisma migrate dev` en la tarea de modelo de datos; todavía no se ha ejecutado ninguna.
+- El esquema es único (`apps/api/prisma/schema.prisma`). Las migraciones van en `apps/api/prisma/migrations`: se crean con `pnpm --filter api run db:migrate:dev` y se aplican con `pnpm db:migrate` (`prisma migrate deploy`). Las restricciones CHECK, que Prisma no modela, se escriben a mano en el SQL de la migración.
 - Los repositorios traducen los errores de Prisma (por ejemplo, `P2002` de unicidad) a errores de dominio.
 - Las transacciones se hacen con `$transaction` dentro de infraestructura y nunca cruzan módulos. La carga inicial no necesita una transacción global: valida cada fila antes de escribir y sus escrituras son idempotentes (ADR-0007).
 - El cliente generado va en `src/generated/prisma`, no se versiona y lo regenera `postinstall: prisma generate`. Configuración completa en ADR-0003.
@@ -239,12 +239,12 @@ Regla general: no instalar paquetes `@nestjs/*` de la línea 12. Son solo ESM y 
 
 ### 7.5 Modelo de datos propuesto
 
-Aprobado conceptualmente en la revisión del 2026-11-27. Se implementará con la primera migración.
+Aprobado conceptualmente en la revisión del 2026-11-27. `categories`, `subcategories` y `products` están en la migración `20261127233441_create_catalog_model`, y la cuarentena (`catalog_quarantine`), en `20261127235435_create_catalog_quarantine`. `users`, en `20261128001302_create_users`.
 
 | Tabla (módulo dueño) | Columnas principales | Restricciones |
 |---|---|---|
-| `categories` (`categories`) | `code` (y `name` opcional; el CSV no trae nombres) | PK `code` |
-| `subcategories` (`subcategories`) | `code`, `category_code` | PK `code`; FK `category_code` → `categories`; `UNIQUE (category_code, code)` como destino de la FK compuesta |
+| `categories` (`categories`) | `code` (y `name` opcional; el CSV no trae nombres) | PK `code`; `CHECK` de código no vacío |
+| `subcategories` (`subcategories`) | `code`, `category_code` | PK `code` (`CHECK` de código no vacío); FK `category_code` → `categories`; `UNIQUE (category_code, code)` como destino de la FK compuesta |
 | `products` (`products`) | `id`, `source_id`, `upc_code`, `upc_description`, `category_code`, `subcategory_code`, `date_added`, `updated_date`, `added_by`, `modified_by` | PK `id` UUID; `upc_code` `VARCHAR(12)` con `UNIQUE` y `CHECK` de 12 dígitos; FK compuesta `(category_code, subcategory_code)` → `subcategories (category_code, code)` |
 | `users` (`auth`) | `id`, `username`, `password`, `role` | PK `id` UUID; `UNIQUE (username)`; `role` admite `admin` o `manager`; `password` legible, como exige el enunciado (ADR-0006) |
 | Cuarentena de la carga (`catalog-import`) | Número de línea, fila original sin modificar y motivos | Se reemplaza en cada ejecución |
@@ -343,9 +343,12 @@ Las validaciones se hacen en tres niveles y cada regla vive en uno solo ([ADR-00
 | Unitarias de aplicación | Reglas de `ProductsService` y login | Jest con dobles en memoria de los puertos |
 | Guards | 401 sin token, sin `X-Jwt-Secret` o con un token firmado con otro secreto; token en body o Bearer; 403 del manager en escrituras | Jest con un `ExecutionContext` simulado |
 | Carga | Clasificación de las filas anómalas del CSV e idempotencia (dos ejecuciones, mismo estado) | Jest: la clasificación sin base de datos y la idempotencia contra PostgreSQL |
+| Modelo de datos | Migraciones, tipos, restricciones y relaciones (`src/prisma/catalog-schema.spec.ts`) | Jest contra PostgreSQL, en un esquema temporal que se elimina al terminar |
 | e2e | Contrato HTTP de punta a punta | Supertest contra la app con el PostgreSQL de Docker (estrategia de datos pendiente) |
 
 Con esto se cubren los mínimos de HU-E1: campos obligatorios, UPC único, login y permisos por rol.
+
+Jest compila con `module: commonjs` (opción `tsconfig` de ts-jest) para que los `import()` dinámicos del cliente de Prisma 7 funcionen sin `--experimental-vm-modules`.
 
 ## 14. Lo que no se introduce
 
