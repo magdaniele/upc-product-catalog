@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+/* Resalta el producto recién creado o editado al volver al listado (HU-02 #7). */
+@keyframes row-highlight {
+  0%,
+  40% {
+    background-color: #eef2ff;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.row-highlight {
+  animation: row-highlight 5s ease-out 1;
+}
