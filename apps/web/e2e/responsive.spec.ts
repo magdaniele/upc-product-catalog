@@ -1,6 +1,9 @@
+import { lowContrastTexts } from './support/contrast';
 import { expect, expectNoHorizontalOverflow, productField, STORAGE_STATE, statValues, test } from './support/fixtures';
 
 /** Proyecto "mobile" (Pixel 7): el catálogo pasa a tarjetas y ninguna vista desborda. */
+
+test.use({ colorScheme: 'light' });
 
 test.describe('con sesión de admin', () => {
   test.use({ storageState: STORAGE_STATE.admin });
@@ -34,12 +37,30 @@ test.describe('con sesión de admin', () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test('vista móvil del catálogo @visual', async ({ page }) => {
-    await page.goto('/products');
-    await expect(statValues(page)).toHaveText([/^\d+$/, /^\d+$/, /^\d+$/]);
-    await expect(page.getByRole('list', { name: 'Productos del catálogo' }).getByRole('listitem')).toHaveCount(20);
-    await expect(page).toHaveScreenshot('catalogo-movil.png');
-  });
+  for (const [colorScheme, suffix] of [
+    ['light', ''],
+    ['dark', '-oscuro'],
+  ] as const) {
+    test.describe(`tema ${colorScheme === 'light' ? 'claro' : 'oscuro'}`, () => {
+      test.use({ colorScheme });
+
+      test('la cabecera incluye el selector de tema; catálogo legible y sin desbordamiento', async ({ page }) => {
+        await page.goto('/products');
+        await expect(statValues(page)).toHaveText([/^\d+$/, /^\d+$/, /^\d+$/]);
+        const toggle = page.getByRole('banner').getByRole('button', { name: 'Tema oscuro' });
+        await expect(toggle).toHaveAttribute('aria-pressed', String(colorScheme === 'dark'));
+        await expectNoHorizontalOverflow(page);
+        expect(await lowContrastTexts(page)).toEqual([]);
+      });
+
+      test('vista móvil del catálogo @visual', async ({ page }) => {
+        await page.goto('/products');
+        await expect(statValues(page)).toHaveText([/^\d+$/, /^\d+$/, /^\d+$/]);
+        await expect(page.getByRole('list', { name: 'Productos del catálogo' }).getByRole('listitem')).toHaveCount(20);
+        await expect(page).toHaveScreenshot(`catalogo-movil${suffix}.png`);
+      });
+    });
+  }
 });
 
 test('el login no desborda en móvil', async ({ page }) => {

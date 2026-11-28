@@ -184,7 +184,7 @@ export function ProductForm({ original, categories, takenUpcs, username, cancelH
       noValidate
       onSubmit={handleSubmit}
       aria-busy={saving}
-      className="space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-6 rounded-xl border border-line bg-surface p-5 shadow-panel sm:p-6"
     >
       {failure && (
         <Alert
@@ -216,8 +216,8 @@ export function ProductForm({ original, categories, takenUpcs, username, cancelH
             <span
               aria-hidden="true"
               className={cx(
-                'text-xs tabular-nums',
-                upcError ? 'text-rose-600' : upcLength === UPC_LENGTH ? 'text-emerald-600' : 'text-slate-400',
+                'font-mono text-xs tabular-nums',
+                upcError ? 'text-danger' : upcLength === UPC_LENGTH ? 'text-success' : 'text-fg-subtle',
               )}
             >
               {upcLength}/{UPC_LENGTH}
@@ -296,7 +296,7 @@ export function ProductForm({ original, categories, takenUpcs, username, cancelH
               <button
                 type="button"
                 onClick={subcategories.reload}
-                className="text-xs font-medium text-indigo-600 hover:underline"
+                className="rounded-sm text-xs font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 Reintentar
               </button>
@@ -327,8 +327,8 @@ export function ProductForm({ original, categories, takenUpcs, username, cancelH
         </FormField>
       </div>
 
-      <section aria-labelledby="audit-title" className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200 ring-inset">
-        <h2 id="audit-title" className="text-sm font-medium text-slate-800">
+      <section aria-labelledby="audit-title" className="rounded-xl bg-canvas p-4 ring-1 ring-line ring-inset">
+        <h2 id="audit-title" className="text-sm font-medium text-fg">
           Auditoría
         </h2>
         <dl className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -337,13 +337,13 @@ export function ProductForm({ original, categories, takenUpcs, username, cancelH
           <AuditItem label="Fecha de modificación">{audit ? formatDateTime(audit.updatedDate) : '—'}</AuditItem>
           <AuditItem label="Modificado por">{username}</AuditItem>
         </dl>
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-fg-subtle">
           Se envían con el producto. La API registra la hora de su servidor y el usuario de la sesión.
         </p>
       </section>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-end">
-        <p className="text-xs text-slate-500 sm:mr-auto">
+      <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-end">
+        <p className="text-xs text-fg-subtle sm:mr-auto">
           {original && method === null ? 'No hay cambios por guardar.' : 'Los campos con * son obligatorios.'}
         </p>
         <ButtonLink variant="secondary" href={cancelHref}>
@@ -360,8 +360,8 @@ export function ProductForm({ original, categories, takenUpcs, username, cancelH
 function AuditItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium text-slate-500">{label}</dt>
-      <dd className="mt-1 text-sm text-slate-900">{children}</dd>
+      <dt className="text-xs font-medium text-fg-subtle">{label}</dt>
+      <dd className="mt-1 text-sm text-fg-strong">{children}</dd>
     </div>
   );
 }

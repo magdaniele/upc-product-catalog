@@ -1,6 +1,6 @@
 # ADR-0004: Validación en tres niveles
 
-**Estado:** Propuesta, aprobada conceptualmente en la revisión del 2026-11-27. Pasa a *Aceptada* cuando se implemente; las dos dependencias nuevas se instalan entonces.
+**Estado:** Aceptada. Aprobada en la revisión del 2026-11-27 e implementada el mismo día.
 **Fecha:** 2026-11-27
 **Decisores:** responsable técnico del proyecto
 
@@ -87,6 +87,6 @@ La opción A minimiza el código propio y las sorpresas para el evaluador. B sol
 
 ## Acciones
 
-1. [ ] Instalar en `apps/api`, con versión exacta y en la tarea que implemente esta ADR, `class-validator@0.15.1` y `class-transformer@0.5.1`.
-2. [ ] Registrar el `ValidationPipe` global en `main.ts`.
-3. [ ] Crear el value object `Upc` con sus pruebas (tarea de productos), incluido un UPC con el dígito verificador incorrecto que se acepta.
+1. [x] Instalar en `apps/api`, con versión exacta y en la tarea que implemente esta ADR, `class-validator@0.15.1` y `class-transformer@0.5.1`.
+2. [x] Registrar el `ValidationPipe` global. Se registró con `APP_PIPE` en `AppModule`, no en `main.ts`, así que también se aplica en las pruebas E2E, que no pasan por `main.ts`.
+3. [x] Crear el value object `Upc` con sus pruebas (tarea de productos), incluido un UPC con el dígito verificador incorrecto que se acepta.

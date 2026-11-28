@@ -4,14 +4,14 @@ import { ButtonLink, EmptyState } from './ui';
 /** HU-02 #3: mensaje claro cuando el producto no existe (404). */
 export function ProductNotFound({ message }: { message?: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="rounded-xl border border-line bg-surface shadow-panel">
       <EmptyState
         icon={<SearchIcon className="size-6" />}
         title="Producto no encontrado"
         description={
           <>
             El producto que buscas no existe o fue eliminado.
-            {message && <span className="mt-1 block text-xs text-slate-500">{message} (HTTP 404)</span>}
+            {message && <span className="mt-1 block text-xs text-fg-subtle">{message} (HTTP 404)</span>}
           </>
         }
         action={
@@ -27,7 +27,7 @@ export function ProductNotFound({ message }: { message?: string }) {
 /** HU-04: el manager no ve las opciones de modificar; si abre la URL directa, se le explica. */
 export function AccessDenied() {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="rounded-xl border border-line bg-surface shadow-panel">
       <EmptyState
         icon={<LockIcon className="size-6" />}
         title="Acceso restringido"

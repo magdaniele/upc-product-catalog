@@ -1,14 +1,142 @@
 @import "tailwindcss";
 
+/*
+ * Tema «Grafito y señal» en dos variantes, clara y oscura. La clase .dark en <html> marca el
+ * tema oscuro; la fija antes del primer pintado el script de app/layout.tsx (lib/theme.ts).
+ * Las utilidades (bg-surface, text-fg…) leen las variables que cada tema define más abajo.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tipografía servida desde el proyecto con next/font/local (app/layout.tsx). */
+@theme inline {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/*
+ * Tokens semánticos del sistema de diseño, comunes a los dos temas. Radios, espaciado y
+ * alturas usan la escala de Tailwind: rounded-md 6 (insignias), rounded-lg 8 (controles),
+ * rounded-xl 12 (paneles), rounded-2xl 16 (diálogos); base de 4 px; controles h-8/h-9/h-10.
+ */
+@theme inline {
+  /* Superficies: lienzo, paneles, controles, estado hover, capas flotantes y velo modal. */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-overlay: var(--overlay);
+  --color-popover: var(--popover);
+  --color-scrim: var(--scrim);
+
+  /* Líneas: separadores sutiles y borde de campos (al menos 3:1, WCAG 1.4.11). */
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-control: var(--control);
+
+  /* Texto: todos los niveles superan 4,5:1 salvo fg-faint, reservado a lo deshabilitado. */
+  --color-fg-strong: var(--fg-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-faint: var(--fg-faint);
+
+  /* Acento «señal»: acción principal, foco, filtro activo y sección actual. */
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: color-mix(in oklab, var(--accent) var(--soft-amount), transparent);
+  --color-accent-line: color-mix(in oklab, var(--accent) 38%, transparent);
+
+  /* Estados. */
+  --color-success: var(--success);
+  --color-success-soft: color-mix(in oklab, var(--success) var(--soft-amount), transparent);
+  --color-warning: var(--warning);
+  --color-warning-soft: color-mix(in oklab, var(--warning) var(--soft-amount), transparent);
+  --color-danger: var(--danger);
+  --color-danger-soft: color-mix(in oklab, var(--danger) var(--soft-amount), transparent);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-solid-hover: var(--danger-solid-hover);
+
+  /* Elevación. */
+  --shadow-panel: var(--elevation-panel);
+  --shadow-overlay: var(--elevation-overlay);
+}
+
+@theme {
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --tracking-label: 0.08em;
+}
+
+/* Tema claro (predeterminado). Contrastes WCAG medidos sobre surface (blanco). */
 :root {
   color-scheme: light;
+  --canvas: #f4f5f7;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --overlay: #eceef1;
+  --popover: #ffffff;
+  --scrim: rgb(15 19 24 / 0.45);
+  --line: #e2e5e9;
+  --line-strong: #cdd2d8;
+  --control: #7c848c; /* 3,8:1; 3,5:1 sobre canvas */
+  --fg-strong: #0f1318; /* 18,6:1 */
+  --fg: #1d2329; /* 15,9:1 */
+  --fg-muted: #474f57; /* 8,3:1 */
+  --fg-subtle: #5b646c; /* 6,0:1; 5,5:1 sobre canvas */
+  --fg-faint: #8b939b; /* 3,1:1 */
+  --accent: #096a7b; /* 6,3:1; 4,8:1 sobre su tinte en canvas */
+  --accent-hover: #075563;
+  --accent-fg: #ffffff; /* 6,3:1 sobre accent */
+  --success: #147d3f; /* 5,2:1 */
+  --warning: #93590b; /* 5,7:1 */
+  --danger: #c0312f; /* 5,6:1 */
+  --danger-solid: #c8322f; /* texto blanco 5,3:1 */
+  --danger-solid-hover: #a92825;
+  --soft-amount: 12%;
+  --elevation-panel: 0 1px 2px rgb(15 19 24 / 0.05);
+  --elevation-overlay: 0 24px 48px -12px rgb(15 19 24 / 0.22), 0 0 0 1px rgb(15 19 24 / 0.06);
+}
+
+/* Tema oscuro: grafito con matiz frío, de más oscuro a más claro. Contrastes sobre surface. */
+.dark {
+  color-scheme: dark;
+  --canvas: #0c0f11;
+  --surface: #131619;
+  --raised: #1a1d20;
+  --overlay: #202428;
+  --popover: #202428;
+  --scrim: rgb(12 15 17 / 0.75);
+  --line: #282b2f;
+  --line-strong: #393e43;
+  --control: #5e646a; /* 3,0:1 */
+  --fg-strong: #f5f7f9; /* 16,9:1 */
+  --fg: #e4e6e9; /* 14,6:1 */
+  --fg-muted: #b1b6bc; /* 8,9:1 */
+  --fg-subtle: #8d9399; /* 5,9:1 */
+  --fg-faint: #646a70; /* 3,3:1 */
+  --accent: #39d4e4; /* 10,1:1 */
+  --accent-hover: #71e3f0;
+  --accent-fg: #031f25; /* 9,6:1 sobre accent */
+  --success: #61da92; /* 10,3:1 */
+  --warning: #f3c358; /* 11,0:1 */
+  --danger: #fb7475; /* 6,8:1 */
+  --danger-solid: #d53c3d; /* texto blanco 4,6:1 */
+  --danger-solid-hover: #c22f33;
+  --soft-amount: 14%;
+  --elevation-panel: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --elevation-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--accent) 30%, transparent);
+  color: var(--fg-strong);
 }
 
 /* Resalta el producto recién creado o editado al volver al listado (HU-02 #7). */
 @keyframes row-highlight {
   0%,
   40% {
-    background-color: #eef2ff;
+    background-color: color-mix(in oklab, var(--accent) var(--soft-amount), transparent);
   }
   100% {
     background-color: transparent;

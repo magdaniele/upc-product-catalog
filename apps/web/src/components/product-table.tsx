@@ -26,7 +26,7 @@ export function ProductTable({ products, canManage, highlightId, onDelete }: Pro
           {/* Anchos fijos: las columnas no cambian de tamaño al pasar de página o filtrar. */}
           <colgroup>
             <col />
-            <col className="w-36" />
+            <col className="w-40" />
             <col className="w-24" />
             <col className="w-28" />
             <col className="w-36" />
@@ -34,7 +34,7 @@ export function ProductTable({ products, canManage, highlightId, onDelete }: Pro
             <col className={canManage ? 'w-36' : 'w-16'} />
           </colgroup>
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-medium tracking-wide text-slate-500 uppercase">
+            <tr className="border-b border-line text-left text-xs font-medium tracking-wide text-fg-subtle uppercase">
               <th scope="col" className="px-4 py-3 font-medium">
                 Descripción
               </th>
@@ -58,25 +58,25 @@ export function ProductTable({ products, canManage, highlightId, onDelete }: Pro
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {products.map((product) => {
               const highlighted = product.id === highlightId;
               return (
                 <tr
                   key={product.id}
                   ref={highlighted ? revealRow : undefined}
-                  className={cx('transition-colors hover:bg-slate-50/80', highlighted && 'row-highlight scroll-mt-24')}
+                  className={cx('transition-colors hover:bg-raised', highlighted && 'row-highlight scroll-mt-24')}
                 >
                   <td className="px-4 py-3 break-words">
                     <DescriptionLink product={product} />
                   </td>
-                  <td className="px-4 py-3 font-mono whitespace-nowrap text-slate-700 tabular-nums">
-                    {product.upcCode}
+                  <td className="px-4 py-3 font-mono whitespace-nowrap text-fg tabular-nums">
+                    <UpcCode code={product.upcCode} />
                   </td>
                   <td className="px-4 py-3">
-                    <Badge tone="indigo">{product.categoryCode}</Badge>
+                    <Badge className="font-mono">{product.categoryCode}</Badge>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-slate-600">{product.subCategoryCode}</td>
+                  <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-fg-muted">{product.subCategoryCode}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <DateCell iso={product.dateAdded} />
                   </td>
@@ -93,7 +93,7 @@ export function ProductTable({ products, canManage, highlightId, onDelete }: Pro
         </table>
       </div>
 
-      <ul className="divide-y divide-slate-100 lg:hidden" aria-label="Productos del catálogo">
+      <ul className="divide-y divide-line lg:hidden" aria-label="Productos del catálogo">
         {products.map((product) => {
           const highlighted = product.id === highlightId;
           return (
@@ -105,14 +105,16 @@ export function ProductTable({ products, canManage, highlightId, onDelete }: Pro
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <DescriptionLink product={product} />
-                  <p className="mt-0.5 font-mono text-sm text-slate-500 tabular-nums">{product.upcCode}</p>
+                  <p className="mt-0.5 font-mono text-sm text-fg-muted tabular-nums">
+                    <UpcCode code={product.upcCode} />
+                  </p>
                 </div>
                 <RowActions product={product} canManage={canManage} onDelete={onDelete} />
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-500">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-fg-subtle">
                 <span className="flex gap-1.5">
-                  <Badge tone="indigo">{product.categoryCode}</Badge>
-                  <Badge>{product.subCategoryCode}</Badge>
+                  <Badge className="font-mono">{product.categoryCode}</Badge>
+                  <Badge className="font-mono">{product.subCategoryCode}</Badge>
                 </span>
                 <span>
                   Alta{' '}
@@ -140,18 +142,36 @@ function DescriptionLink({ product }: { product: Product }) {
     <Link
       href={`/products/${product.id}`}
       prefetch={false}
-      className="rounded font-medium text-slate-900 underline-offset-4 hover:text-indigo-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+      className="rounded font-medium text-fg-strong decoration-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      {product.upcDescription ?? <span className="font-normal text-slate-400 italic">Sin descripción</span>}
+      {product.upcDescription ?? <span className="font-normal text-fg-subtle">Sin descripción</span>}
     </Link>
+  );
+}
+
+/**
+ * UPC-A agrupado 1·5·5·1 solo a la vista (separación con margen, sin espacios): el texto sigue
+ * siendo de 12 dígitos contiguos para copiar, buscar y para las pruebas.
+ */
+function UpcCode({ code }: { code: string }) {
+  if (!/^\d{12}$/.test(code)) {
+    return code;
+  }
+  return (
+    <>
+      {code.slice(0, 1)}
+      <span className="ml-1.5">{code.slice(1, 6)}</span>
+      <span className="ml-1.5">{code.slice(6, 11)}</span>
+      <span className="ml-1.5">{code.slice(11)}</span>
+    </>
   );
 }
 
 function DateCell({ iso }: { iso: string }) {
   return (
     <time dateTime={iso} title={formatDateTime(iso)} className="block leading-tight">
-      <span className="block text-slate-700">{formatDate(iso)}</span>
-      <span className="block text-xs text-slate-400 tabular-nums">{formatTime(iso)}</span>
+      <span className="block text-fg tabular-nums">{formatDate(iso)}</span>
+      <span className="block text-xs text-fg-subtle tabular-nums">{formatTime(iso)}</span>
     </time>
   );
 }

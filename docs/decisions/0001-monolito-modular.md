@@ -1,6 +1,6 @@
 # ADR-0001: Monolito modular y límites de módulos
 
-**Estado:** Propuesta, aprobada conceptualmente en la revisión del 2026-11-27. Pasa a *Aceptada* cuando se implemente.
+**Estado:** Aceptada. Aprobada en la revisión del 2026-11-27 e implementada el mismo día: seis módulos en `src/modules/` (`auth`, `catalog-import`, `categories`, `health`, `products` y `subcategories`).
 **Fecha:** 2026-11-27
 **Decisores:** responsable técnico del proyecto
 
@@ -83,6 +83,6 @@ El monolito modular da los límites que se esperan en una evaluación de arquite
 
 ## Acciones
 
-1. [ ] Crear `src/modules/` y cada módulo a medida que se implemente su historia.
-2. [ ] Registrar los módulos en `AppModule`, que solo los compone.
-3. [ ] Comprobar en cada revisión que el grafo de dependencias sigue siendo acíclico (sin `forwardRef`) y que `catalog-import` no importa `auth` ni la infraestructura de otros módulos.
+1. [x] Crear `src/modules/` y cada módulo a medida que se implemente su historia.
+2. [x] Registrar los módulos en `AppModule`, que solo los compone. `AppModule` conserva además el `AppController` de la plantilla (`ARCHITECTURE.md` §5).
+3. [x] Comprobar en cada revisión que el grafo de dependencias sigue siendo acíclico (sin `forwardRef`) y que `catalog-import` no importa `auth` ni la infraestructura de otros módulos. Última comprobación: 2026-11-27, sin `forwardRef` y sin imports de infraestructura entre módulos.

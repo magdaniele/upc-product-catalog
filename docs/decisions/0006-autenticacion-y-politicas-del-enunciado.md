@@ -1,6 +1,6 @@
 # ADR-0006: Autenticación, autorización y políticas del enunciado
 
-**Estado:** Propuesta, aprobada conceptualmente en la revisión del 2026-11-27 con las políticas de esta versión. Pasa a *Aceptada* cuando se implemente.
+**Estado:** Aceptada. Aprobada en la revisión del 2026-11-27 con las políticas de esta versión e implementada el mismo día.
 **Fecha:** 2026-11-27 (revisada el mismo día)
 **Decisores:** responsable técnico del proyecto
 
@@ -59,7 +59,7 @@ El enunciado (§7, §9, HU-02, HU-03 y HU-04) define un contrato de autenticaci�
 | 4 | Token en el campo `token` del body o en `Authorization: Bearer` | Ajuste compatible | Se aceptan los dos en cualquier endpoint protegido. Si llegan ambos y son distintos, 401. El campo `token` se descarta antes de validar el DTO |
 | 5 | Contraseñas legibles en la base de datos | Literal | `PlainTextPasswordPolicy` las guarda tal cual y las compara en tiempo constante. No se sustituye por un hash sin autorización |
 | 6 | Mensajes distintos para "el usuario no existe" y "la contraseña es incorrecta" | Literal | 401 en los dos casos |
-| 7 | `GET /products/:id/delete` y, como alternativa, `DELETE /products/:id` | Ajuste compatible | Comparten caso de uso, rol y respuesta. Desde el enlace de la tabla, tras la confirmación, el Front borra con `fetch`, que envía el Bearer y `X-Jwt-Secret` |
+| 7 | `GET /products/:id/delete` y, como alternativa, `DELETE /products/:id` | Ajuste compatible | Comparten caso de uso, rol y respuesta. Desde la tabla, tras la confirmación, el Front borra con `DELETE /products/:id`, el token en el campo `token` del body y `X-Jwt-Secret`. `GET /products/:id/delete` sigue disponible con el token en Bearer |
 | 8 | Auditoría controlada por el servidor | Desviación aprobada | `addedBy` y `modifiedBy` salen del usuario del token, y `dateAdded` y `updatedDate`, del reloj del servidor. Lo que envíe el Front se descarta sin error y la respuesta devuelve lo registrado. Se aparta de HU-02 #7 |
 | 9 | CORS para cualquier origen | Literal | `*` por defecto. Restringirlo con `CORS_ORIGIN` sería una mitigación que necesita autorización |
 
@@ -144,12 +144,12 @@ Cada una necesita autorización explícita. Si se aprueba, se registra en una AD
 
 ## Acciones
 
-1. [ ] Instalar `@nestjs/jwt@11.0.2` (versión exacta) en la tarea de autenticación.
-2. [ ] Implementar los guards, `TokenExtractor`, `JwtSecretPolicy`, `TokenService` y `PasswordPolicy`, con pruebas de:
+1. [x] Instalar `@nestjs/jwt@11.0.2` (versión exacta) en la tarea de autenticación.
+2. [x] Implementar los guards, `TokenExtractor`, `JwtSecretPolicy`, `TokenService` y `PasswordPolicy`, con pruebas de:
    - 401 sin token, sin `X-Jwt-Secret` y con un token firmado con otro secreto.
    - Token en el body y en Bearer, y 401 si llegan los dos y son distintos.
    - 403 del manager al crear, editar y eliminar.
    - Login correcto y los dos mensajes de error.
-3. [ ] Implementar la provisión idempotente de usuarios y llamarla desde `src/load.ts` (ADR-0007).
-4. [ ] Fijar la auditoría en `ProductsService` y probar que se ignoran los valores que envía el Front.
-5. [ ] Documentar los riesgos, los ajustes y la desviación de auditoría en "Supuestos y decisiones" del README y en `ia/`.
+3. [x] Implementar la provisión idempotente de usuarios y llamarla desde `src/load.ts` (ADR-0007).
+4. [x] Fijar la auditoría en `ProductsService` y probar que se ignoran los valores que envía el Front.
+5. [x] Documentar los riesgos, los ajustes y la desviación de auditoría en "Supuestos y decisiones" del README y en `ia/`.

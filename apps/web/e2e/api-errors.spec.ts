@@ -1,7 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type { ApiSubcategory, E2eApi } from './support/api-client';
 import { e2eConfig } from './support/env';
-import { apiAs, expect, productField, STORAGE_STATE, test } from './support/fixtures';
+import { apiAs, expect, expectHttpError, productField, STORAGE_STATE, test } from './support/fixtures';
 import { E2E_MARKER, removeTestProducts, TEST_UPC } from './support/test-data';
 
 /**
@@ -109,6 +109,7 @@ test('403: la API rechaza una escritura firmada con el token del manager', async
 });
 
 test('500: un error inesperado de la API se muestra con su mensaje (HU-02 #10)', async ({ page }) => {
+  expectHttpError(500);
   await fillValidProduct(page);
   // PostgreSQL no admite el carácter NUL en un texto: la API responde 500 sin escribir nada.
   await alterCreateRequest(page, (body) => ({ ...body, upcDescription: `${E2E_MARKER} \u0000` }));

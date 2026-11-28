@@ -4,7 +4,7 @@ Next.js 16 (App Router) y React 19. Consume la API de `apps/api`.
 
 ## Configuración
 
-Copia `.env.example` a `.env.local`:
+El Front lee `apps/web/.env`, que se versiona con valores de demostración. Para cambiar un valor solo en tu equipo, copia `.env.example` a `.env.local`, que no se versiona y tiene prioridad sobre `.env`:
 
 | Variable | Uso |
 |---|---|
@@ -38,7 +38,7 @@ Datos:
 
 - Las pruebas solo crean productos con los UPC reservados `000000999901` a `000000999904` y la marca `[E2E]`, y los borran al terminar.
 - Al empezar y al terminar comparan una huella de productos, categorías y subcategorías: si los datos originales cambian, la ejecución falla.
-- Las credenciales salen de `SEED_*` en `apps/api/.env` (o de `E2E_ADMIN_*` y `E2E_MANAGER_*`). La URL de la API y el secreto salen de `apps/web/.env.local`.
+- Las credenciales salen de `SEED_*` en `apps/api/.env` (o de `E2E_ADMIN_*` y `E2E_MANAGER_*`). La URL de la API y el secreto salen de `apps/web/.env` (o de `apps/web/.env.local`, si existe, que tiene prioridad).
 
 ## Decisiones
 

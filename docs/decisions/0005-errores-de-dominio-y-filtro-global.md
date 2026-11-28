@@ -1,6 +1,6 @@
 # ADR-0005: Errores de dominio y filtro global de excepciones
 
-**Estado:** Propuesta (pendiente de aprobación)
+**Estado:** Aceptada con la opción B. Implementada el 2026-11-27. El `.env` versionado de la API activa `EXPOSE_ERROR_DETAILS=true` para la evaluación.
 **Fecha:** 2026-11-27
 **Decisores:** responsable técnico del proyecto
 
@@ -28,7 +28,7 @@
    - Convierte cualquier otro error en 500 y registra el stack.
 3. **Formato único de respuesta:** `{ statusCode, error, message, path, timestamp }`. En un 400 de validación, `message` puede ser una lista.
 4. **Traducción en los repositorios:** los errores conocidos de Prisma se convierten en errores de dominio (`P2002` → `ConflictError`, `P2025` → `NotFoundError`).
-5. **Detalle técnico:** se incluye un campo `detail` solo si `EXPOSE_ERROR_DETAILS=true`. Pendiente de aprobación (ver opciones).
+5. **Detalle técnico:** se incluye un campo `detail` solo si `EXPOSE_ERROR_DETAILS=true` (opción B).
 6. **Logs:** nunca registran cuerpos con credenciales, tokens, el secreto ni la URL de conexión.
 
 ## Opciones consideradas (detalle técnico, HU-02 #10)
@@ -87,6 +87,6 @@ La opción B satisface al evaluador sin convertir la fuga de información en el 
 
 ## Acciones
 
-1. [ ] Crear la jerarquía `DomainError` y el filtro global con sus pruebas.
-2. [ ] Añadir `EXPOSE_ERROR_DETAILS` a la validación de configuración y al `.env.example`.
-3. [ ] Explicar la decisión en "Supuestos y decisiones" del README.
+1. [x] Crear la jerarquía `DomainError` y el filtro global con sus pruebas.
+2. [ ] Añadir `EXPOSE_ERROR_DETAILS` a la validación de configuración y al `.env.example`. Está en `apps/api/.env.example` y en `apps/api/.env`; la validación de configuración (`ARCHITECTURE.md` §7.2) no se implementó.
+3. [x] Explicar la decisión en "Supuestos y decisiones" del README.

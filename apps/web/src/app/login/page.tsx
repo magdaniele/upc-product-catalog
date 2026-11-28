@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Brand } from '@/components/brand';
 import { CheckCircleIcon } from '@/components/icons';
 import { LoginRoute } from '@/components/login-form';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export const metadata: Metadata = {
   title: 'Iniciar sesión',
@@ -27,7 +28,7 @@ function BarcodeArt() {
     <svg
       viewBox={`0 0 ${BARCODE_WIDTH} 120`}
       aria-hidden="true"
-      className="pointer-events-none absolute -right-10 bottom-10 w-[28rem] fill-white opacity-[0.07]"
+      className="pointer-events-none absolute -right-10 bottom-10 w-[28rem] fill-fg-strong opacity-[0.05]"
     >
       {BARS.map((bar) => (
         <rect key={bar.x} x={bar.x} y={0} width={bar.width} height={120} rx={1} />
@@ -39,32 +40,33 @@ function BarcodeArt() {
 export default function LoginPage() {
   return (
     <main className="grid min-h-dvh lg:grid-cols-2">
-      <section className="relative hidden overflow-hidden bg-linear-to-br from-indigo-600 via-indigo-700 to-indigo-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden border-r border-line bg-surface p-12 lg:flex lg:flex-col lg:justify-between">
         <BarcodeArt />
-        <Brand inverted />
+        <Brand />
         <div className="relative max-w-md">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance">Catálogo de Productos UPC</h1>
-          <p className="mt-4 text-base leading-relaxed text-indigo-100">
+          <h1 className="text-3xl font-semibold tracking-tight text-balance text-fg-strong">Catálogo de Productos UPC</h1>
+          <p className="mt-4 text-base leading-relaxed text-fg-muted">
             Consulta, registra y mantén al día los productos del catálogo, identificados por su código UPC de 12
             dígitos.
           </p>
-          <ul className="mt-8 space-y-3 text-sm text-indigo-50">
+          <ul className="mt-8 space-y-3 text-sm text-fg">
             {HIGHLIGHTS.map((item) => (
               <li key={item} className="flex items-center gap-3">
-                <CheckCircleIcon className="size-5 shrink-0 text-indigo-200" />
+                <CheckCircleIcon className="size-5 shrink-0 text-accent" />
                 {item}
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-indigo-200">NestJS · Next.js · PostgreSQL</p>
+        <p className="relative font-mono text-xs text-fg-subtle">NestJS · Next.js · PostgreSQL</p>
       </section>
 
-      <section className="flex items-center justify-center px-4 py-12 sm:px-6">
+      <section className="relative flex items-center justify-center px-4 py-12 sm:px-6">
+        <ThemeToggle className="absolute top-4 right-4" />
         <div className="w-full max-w-sm">
           <Brand className="mb-10 lg:hidden" />
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Iniciar sesión</h2>
-          <p className="mt-2 mb-8 text-sm text-slate-600">Ingresa con tu correo y tu contraseña.</p>
+          <h2 className="text-2xl font-semibold tracking-tight text-fg-strong">Iniciar sesión</h2>
+          <p className="mt-2 mb-8 text-sm text-fg-muted">Ingresa con tu correo y tu contraseña.</p>
           <LoginRoute />
         </div>
       </section>

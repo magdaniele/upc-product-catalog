@@ -4,8 +4,8 @@ import { cx } from './ui';
 
 export function inputClass(invalid: boolean, className?: string): string {
   return cx(
-    'block h-10 w-full rounded-lg border-0 bg-white px-3 text-sm text-slate-900 shadow-sm ring-1 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
-    invalid ? 'ring-rose-300 focus:ring-rose-500' : 'ring-slate-300 focus:ring-indigo-600',
+    'block h-10 w-full rounded-lg border bg-canvas px-3 text-sm text-fg-strong transition placeholder:text-fg-subtle focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:border-line-strong disabled:text-fg-faint',
+    invalid ? 'border-danger focus:border-danger focus:ring-danger/25' : 'border-control focus:border-accent focus:ring-accent/25',
     className,
   );
 }
@@ -38,10 +38,10 @@ export function FormField({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+        <label htmlFor={id} className="block text-sm font-medium text-fg">
           {label}
           {required && (
-            <span className="ml-0.5 text-rose-600" aria-hidden="true">
+            <span className="ml-0.5 text-danger" aria-hidden="true">
               *
             </span>
           )}
@@ -50,13 +50,13 @@ export function FormField({
       </div>
       <div className="mt-1.5">{children}</div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-sm text-rose-600">
+        <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-sm text-danger">
           <AlertCircleIcon className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </p>
       ) : (
         hint && (
-          <p id={`${id}-hint`} className="mt-1.5 text-sm text-slate-500">
+          <p id={`${id}-hint`} className="mt-1.5 text-sm text-fg-subtle">
             {hint}
           </p>
         )
@@ -76,7 +76,7 @@ export function Select({
       <select className={inputClass(invalid, cx('appearance-none pr-9', className))} {...props}>
         {children}
       </select>
-      <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-slate-400" />
+      <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-fg-subtle" />
     </div>
   );
 }

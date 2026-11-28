@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
 import { CategoriesModule } from './modules/categories/categories.module';
+import { HealthModule } from './modules/health/health.module';
 import { ProductsModule } from './modules/products/products.module';
 import { SubcategoriesModule } from './modules/subcategories/subcategories.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -17,6 +18,7 @@ import { createValidationPipe } from './shared/presentation/validation.pipe';
     PrismaModule,
     AuthModule,
     CategoriesModule,
+    HealthModule,
     SubcategoriesModule,
     ProductsModule,
   ],

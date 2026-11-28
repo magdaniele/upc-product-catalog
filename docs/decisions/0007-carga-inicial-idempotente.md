@@ -1,6 +1,6 @@
 # ADR-0007: Carga inicial idempotente con cuarentena
 
-**Estado:** Propuesta, aprobada conceptualmente en la revisión del 2026-11-27 con los ajustes de esta versión. Pasa a *Aceptada* cuando se implemente.
+**Estado:** Aceptada. Aprobada en la revisión del 2026-11-27 con los ajustes de esta versión e implementada el mismo día. El resultado real coincide con la tabla "Resultado esperado con el CSV actual".
 **Fecha:** 2026-11-27 (revisada el mismo día)
 **Decisores:** responsable técnico del proyecto
 
@@ -53,12 +53,12 @@
 2. **Escritura mediante casos de uso de aplicación.** `catalog-import` no escribe en tablas ajenas: usa los servicios que exportan los módulos dueños.
    - `CategoriesService.ensure(code)` crea la categoría si no existe.
    - `SubcategoriesService.ensure(categoryCode, code)` crea la subcategoría si no existe, y la rechaza si ya existe con otra categoría.
-   - `ProductsService` ofrece un caso de uso de carga por UPC (nombre tentativo `upsertFromCatalog`). Aplica las mismas validaciones que la API, crea el producto si el UPC no existe y, si existe, lo actualiza con los valores del CSV. Devuelve si lo creó, lo actualizó o no hubo cambios.
+   - `ProductsService` ofrece un caso de uso de carga por UPC (`upsertFromCatalog`). Aplica las mismas validaciones que la API, crea el producto si el UPC no existe y, si existe, lo actualiza con los valores del CSV. Devuelve si lo creó, lo actualizó o no hubo cambios.
    - La auditoría de la carga (`DateAdded`, `UpdatedDate`, `AddedBy` y `ModifiedBy`) se toma del CSV, que es la fuente oficial. La regla de ADR-0006 de que la fija el servidor se aplica a las peticiones de la API.
 3. **Ejecución por CLI, sin endpoint.**
    - `src/load.ts` crea un contexto de Nest sin servidor HTTP (`NestFactory.createApplicationContext`), con un módulo raíz propio que importa la configuración, `catalog-import` y `auth`.
    - Ejecuta la carga del catálogo y después la provisión de usuarios de `auth`, imprime el resumen y cierra el contexto.
-   - Un script de `apps/api/package.json` (nombre tentativo `catalog:load`), con un alias en la raíz del monorepo, compila y ejecuta `src/load.ts`. El comando se documenta en el README.
+   - Un script de `apps/api/package.json` (`catalog:load`), con un alias en la raíz del monorepo, compila y ejecuta `src/load.ts`. El comando se documenta en el README.
    - No se expone `POST /load`.
    - El proceso termina con un código distinto de 0 solo ante un error técnico, por ejemplo si no encuentra el CSV o la base de datos. Las filas en cuarentena no son un error.
 4. **Se procesan todas las filas, en cuatro fases:**
@@ -86,7 +86,7 @@
 6. **Sin transacción global.** Las escrituras pasan por servicios de varios módulos, y las transacciones no cruzan módulos (`ARCHITECTURE.md` §7.3). No hace falta: cada fila se valida antes de escribirse y cada escritura es idempotente, así que si la carga se interrumpe, volver a ejecutarla lleva al mismo estado final.
 7. **Usuarios (HU-01 #6):**
    - `auth` expone una provisión idempotente: crea cada usuario si no existe y, si ya existe, le deja la contraseña y el rol configurados.
-   - Las credenciales salen de variables de entorno, con nombres tentativos `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_USERNAME` y `SEED_MANAGER_PASSWORD`. Si falta alguna, `src/load.ts` termina con un error claro antes de empezar.
+   - Las credenciales salen de variables de entorno, con los nombres `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_USERNAME` y `SEED_MANAGER_PASSWORD`. Si falta alguna, `src/load.ts` termina con un error claro antes de empezar.
    - Se almacenan según la política #5 de ADR-0006.
 
 ### Resultado esperado con el CSV actual
@@ -168,9 +168,9 @@
 
 ## Acciones
 
-1. [ ] Instalar `csv-parse@7.0.3` (versión exacta) en la tarea de la carga.
-2. [ ] Crear la tabla de cuarentena en la migración del modelo de datos (`ARCHITECTURE.md` §7.5).
-3. [ ] Implementar `ensure` en `categories` y `subcategories`, y el caso de uso de carga en `ProductsService`.
-4. [ ] Implementar `catalog-import`, `src/load.ts` y el script de carga, con su alias en la raíz.
-5. [ ] Probar la clasificación con las filas de la tabla del contexto, sin base de datos, y la idempotencia contra PostgreSQL (dos ejecuciones, mismo estado).
-6. [ ] Documentar en el README el comando, el resultado esperado y los supuestos (normalización y dígito verificador).
+1. [x] Instalar `csv-parse@7.0.3` (versión exacta) en la tarea de la carga.
+2. [x] Crear la tabla de cuarentena (`ARCHITECTURE.md` §7.5). Quedó en su propia migración, `20261127235435_create_catalog_quarantine`.
+3. [x] Implementar `ensure` en `categories` y `subcategories`, y el caso de uso de carga en `ProductsService`.
+4. [x] Implementar `catalog-import`, `src/load.ts` y el script de carga, con su alias en la raíz.
+5. [x] Probar la clasificación con las filas de la tabla del contexto, sin base de datos, y la idempotencia contra PostgreSQL (dos ejecuciones, mismo estado).
+6. [x] Documentar en el README el comando, el resultado esperado y los supuestos (normalización y dígito verificador).

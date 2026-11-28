@@ -55,10 +55,10 @@ export function DeleteProductDialog({ product, onCancel, onDone }: DeleteProduct
         <>
           <p>
             Se eliminará del catálogo{' '}
-            <strong className="font-medium text-slate-900">
+            <strong className="font-medium text-fg-strong">
               {product.upcDescription ?? 'el producto sin descripción'}
             </strong>{' '}
-            con UPC <span className="font-mono text-slate-900">{product.upcCode}</span>. Esta acción no se puede
+            con UPC <span className="font-mono text-fg-strong">{product.upcCode}</span>. Esta acción no se puede
             deshacer.
           </p>
           {error && (

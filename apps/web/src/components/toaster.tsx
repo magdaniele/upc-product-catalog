@@ -6,9 +6,9 @@ import { AlertCircleIcon, CheckCircleIcon, InfoIcon, XIcon } from './icons';
 import { cx } from './ui';
 
 const TONES = {
-  success: { icon: CheckCircleIcon, color: 'text-emerald-500' },
-  error: { icon: AlertCircleIcon, color: 'text-rose-500' },
-  info: { icon: InfoIcon, color: 'text-indigo-500' },
+  success: { icon: CheckCircleIcon, color: 'text-success' },
+  error: { icon: AlertCircleIcon, color: 'text-danger' },
+  info: { icon: InfoIcon, color: 'text-accent' },
 };
 
 export function Toaster() {
@@ -35,7 +35,7 @@ function ToastItem({ toast }: { toast: Toast }) {
   return (
     <div
       role={toast.tone === 'error' ? 'alert' : 'status'}
-      className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-white p-4 text-sm text-slate-700 shadow-lg ring-1 ring-slate-900/10"
+      className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-popover p-4 text-sm text-fg shadow-overlay ring-1 ring-line-strong"
     >
       <Icon className={cx('mt-0.5 size-5 shrink-0', color)} />
       <p className="flex-1 leading-relaxed">{toast.message}</p>
@@ -43,7 +43,7 @@ function ToastItem({ toast }: { toast: Toast }) {
         type="button"
         onClick={() => dismissToast(toast.id)}
         aria-label="Cerrar aviso"
-        className="-m-1 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+        className="-m-1 rounded-md p-1 text-fg-subtle hover:bg-overlay hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-accent"
       >
         <XIcon />
       </button>

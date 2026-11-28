@@ -21,16 +21,16 @@ const BUTTON_BASE =
   'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed';
 const BUTTON_VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-indigo-600 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-indigo-600 disabled:bg-indigo-400',
+    'bg-accent text-accent-fg hover:bg-accent-hover focus-visible:outline-accent disabled:opacity-50 disabled:hover:bg-accent',
   secondary:
-    'bg-white text-slate-700 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-indigo-600 disabled:text-slate-400 disabled:hover:bg-white',
+    'bg-raised text-fg ring-1 ring-inset ring-line-strong hover:bg-overlay hover:text-fg-strong hover:ring-control focus-visible:outline-accent disabled:text-fg-faint disabled:hover:bg-raised disabled:hover:ring-line-strong',
   danger:
-    'bg-rose-600 text-white shadow-sm hover:bg-rose-500 focus-visible:outline-rose-600 disabled:bg-rose-400',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-indigo-600',
+    'bg-danger-solid text-white hover:bg-danger-solid-hover focus-visible:outline-danger disabled:opacity-50 disabled:hover:bg-danger-solid',
+  ghost: 'text-fg-muted hover:bg-raised hover:text-fg-strong focus-visible:outline-accent',
 };
 const BUTTON_SIZES: Record<Size, string> = {
   sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
+  md: 'h-9 px-3.5 text-sm',
 };
 
 function buttonClass(variant: Variant = 'primary', size: Size = 'md', className?: string): string {
@@ -85,10 +85,10 @@ export function ButtonLink({ variant, size, icon, className, children, ...props 
 }
 
 const ICON_ACTION_BASE =
-  'inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+  'inline-flex size-9 items-center justify-center rounded-lg text-fg-subtle transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:size-8';
 const ICON_ACTION_TONES = {
-  neutral: 'hover:bg-slate-100 hover:text-slate-900',
-  danger: 'hover:bg-rose-50 hover:text-rose-600',
+  neutral: 'hover:bg-overlay hover:text-fg-strong',
+  danger: 'hover:bg-danger-soft hover:text-danger',
 };
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -133,17 +133,16 @@ export function Spinner({ className = 'size-4' }: { className?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cx('animate-pulse rounded-md bg-slate-200/80', className)} />;
+  return <div aria-hidden="true" className={cx('animate-pulse rounded-md bg-line', className)} />;
 }
 
 const BADGE_TONES = {
-  slate: 'bg-slate-100 text-slate-700 ring-slate-500/15',
-  indigo: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
-  amber: 'bg-amber-50 text-amber-800 ring-amber-600/20',
+  neutral: 'bg-overlay text-fg-muted ring-line-strong',
+  accent: 'bg-accent-soft text-accent ring-accent-line',
 };
 
 export function Badge({
-  tone = 'slate',
+  tone = 'neutral',
   className,
   children,
 }: {
@@ -167,10 +166,10 @@ export function Badge({
 type AlertTone = 'error' | 'warning' | 'info' | 'success';
 
 const ALERT_STYLES: Record<AlertTone, { box: string; icon: string; Icon: typeof InfoIcon }> = {
-  error: { box: 'border-rose-200 bg-rose-50 text-rose-900', icon: 'text-rose-500', Icon: AlertCircleIcon },
-  warning: { box: 'border-amber-200 bg-amber-50 text-amber-900', icon: 'text-amber-500', Icon: AlertTriangleIcon },
-  info: { box: 'border-indigo-200 bg-indigo-50/70 text-indigo-950', icon: 'text-indigo-500', Icon: InfoIcon },
-  success: { box: 'border-emerald-200 bg-emerald-50 text-emerald-900', icon: 'text-emerald-500', Icon: CheckCircleIcon },
+  error: { box: 'border-danger/30 bg-danger-soft', icon: 'text-danger', Icon: AlertCircleIcon },
+  warning: { box: 'border-warning/30 bg-warning-soft', icon: 'text-warning', Icon: AlertTriangleIcon },
+  info: { box: 'border-line bg-surface', icon: 'text-accent', Icon: InfoIcon },
+  success: { box: 'border-success/30 bg-success-soft', icon: 'text-success', Icon: CheckCircleIcon },
 };
 
 interface AlertProps {
@@ -192,18 +191,18 @@ export function Alert({ tone = 'info', title, children, detail, actions, classNa
       ref={ref}
       tabIndex={tabIndex}
       role={tone === 'error' ? 'alert' : 'status'}
-      className={cx('flex gap-3 rounded-xl border p-4 text-sm outline-none', box, className)}
+      className={cx('flex gap-3 rounded-xl border p-4 text-sm text-fg-muted outline-none', box, className)}
     >
       <Icon className={cx('mt-0.5 size-5 shrink-0', icon)} />
       <div className="min-w-0 flex-1 space-y-1">
-        {title && <p className="font-semibold">{title}</p>}
+        {title && <p className="font-semibold text-fg-strong">{title}</p>}
         {children && <div className="leading-relaxed">{children}</div>}
         {detail && (
           <details className="pt-1">
             <summary className="cursor-pointer select-none text-xs font-medium underline-offset-2 hover:underline">
               Detalle técnico para soporte
             </summary>
-            <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-white/80 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-slate-700 ring-1 ring-black/5 ring-inset">
+            <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-canvas p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-fg-muted ring-1 ring-line ring-inset">
               {detail}
             </pre>
           </details>
@@ -248,7 +247,7 @@ export function ErrorPanel({ error, onRetry, title }: { error: ApiError; onRetry
       }
     >
       {error.messages.join(' ')}
-      {error.status > 0 && <span className="ml-1 text-rose-700/70">(HTTP {error.status})</span>}
+      {error.status > 0 && <span className="ml-1 text-fg-subtle">(HTTP {error.status})</span>}
     </Alert>
   );
 }
@@ -266,11 +265,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+      <span className="flex size-12 items-center justify-center rounded-full bg-raised text-fg-subtle ring-1 ring-line">
         {icon}
       </span>
-      <h3 className="mt-4 text-base font-semibold text-slate-900">{title}</h3>
-      {description && <p className="mt-1 max-w-md text-sm text-slate-600">{description}</p>}
+      <h3 className="mt-4 text-base font-semibold text-fg-strong">{title}</h3>
+      {description && <p className="mt-1 max-w-md text-sm text-fg-muted">{description}</p>}
       {action && <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );
@@ -284,16 +283,19 @@ export interface Crumb {
 export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
     <nav aria-label="Ruta de navegación">
-      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-fg-subtle">
         {items.map((item, index) => (
           <li key={index} className="flex items-center gap-1.5">
-            {index > 0 && <ChevronRightIcon className="size-3.5 text-slate-400" />}
+            {index > 0 && <ChevronRightIcon className="size-3.5 text-fg-faint" />}
             {item.href ? (
-              <Link href={item.href} className="underline-offset-4 hover:text-slate-900 hover:underline">
+              <Link
+                href={item.href}
+                className="rounded-sm underline-offset-4 hover:text-fg-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="font-medium text-slate-700">
+              <span aria-current="page" className="font-medium text-fg">
                 {item.label}
               </span>
             )}
@@ -320,8 +322,8 @@ export function PageHeader({
       {breadcrumb && <Breadcrumb items={breadcrumb} />}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance text-slate-900">{title}</h1>
-          {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
+          <h1 className="text-title font-semibold tracking-tight text-balance text-fg-strong">{title}</h1>
+          {description && <p className="mt-1 text-sm text-fg-muted">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -341,11 +343,11 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={cx('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
+    <section className={cx('rounded-xl border border-line bg-surface shadow-panel', className)}>
       {title && (
-        <header className="border-b border-slate-200 px-5 py-4">
-          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-          {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+        <header className="border-b border-line px-5 py-4">
+          <h2 className="text-sm font-semibold text-fg-strong">{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-fg-subtle">{description}</p>}
         </header>
       )}
       <div className="p-5">{children}</div>

@@ -1,6 +1,6 @@
 # ADR-0002: Capas por módulo: arquitectura hexagonal ligera
 
-**Estado:** Propuesta, aprobada conceptualmente en la revisión del 2026-11-27. Pasa a *Aceptada* cuando se implemente.
+**Estado:** Aceptada. Aprobada en la revisión del 2026-11-27 e implementada en todos los módulos. La acción 2 (reglas de ESLint por capa) sigue pendiente; las dependencias entre capas se comprobaron a mano el 2026-11-27.
 **Fecha:** 2026-11-27
 **Decisores:** responsable técnico del proyecto
 
@@ -90,9 +90,9 @@ La opción C conserva lo que importa de B (dominio puro, puertos y adaptadores) 
 
 ## Acciones
 
-1. [ ] Aplicar esta estructura al crear cada módulo. El código existente no se reorganiza, salvo lo listado en `ARCHITECTURE.md` §5.
+1. [x] Aplicar esta estructura al crear cada módulo. El código existente no se reorganiza, salvo lo listado en `ARCHITECTURE.md` §5.
 2. [ ] Añadir reglas `no-restricted-imports` por capa en `apps/api/eslint.config.mjs`, sin dependencias nuevas:
    - Domain no puede importar `@nestjs/*`, `@prisma/*`, `generated/` ni otras capas.
    - Application no puede importar `@prisma/*`, `generated/` ni `infrastructure/`.
    - Presentation no puede importar `@prisma/*`, `generated/` ni `infrastructure/`.
-3. [ ] Escribir pruebas unitarias de domain y application sin Nest ni base de datos.
+3. [x] Escribir pruebas unitarias de domain y application sin Nest ni base de datos.

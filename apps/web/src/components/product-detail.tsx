@@ -60,11 +60,11 @@ export function ProductDetail({ productId }: { productId: string }) {
           { label: 'Productos', href: '/products' },
           { label: <span className="font-mono">{item.upcCode}</span> },
         ]}
-        title={item.upcDescription ?? <span className="text-slate-400 italic">Sin descripción</span>}
+        title={item.upcDescription ?? <span className="text-fg-subtle italic">Sin descripción</span>}
         description={
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-mono">UPC {item.upcCode}</span>
-            <Badge tone="indigo">{item.categoryCode}</Badge>
+            <Badge tone="accent">{item.categoryCode}</Badge>
             <Badge>{item.subCategoryCode}</Badge>
           </span>
         }
@@ -125,21 +125,21 @@ export function ProductDetail({ productId }: { productId: string }) {
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium text-slate-500">{label}</dt>
-      <dd className="mt-1 text-sm break-words text-slate-900">{children}</dd>
+      <dt className="text-xs font-medium text-fg-subtle">{label}</dt>
+      <dd className="mt-1 text-sm break-words text-fg-strong">{children}</dd>
     </div>
   );
 }
 
 function Muted({ children }: { children: ReactNode }) {
-  return <span className="text-slate-400 italic">{children}</span>;
+  return <span className="text-fg-subtle italic">{children}</span>;
 }
 
 function DateValue({ iso }: { iso: string }) {
   return (
     <time dateTime={iso}>
       <span className="block">{formatDateTime(iso)}</span>
-      <span className="block font-mono text-xs text-slate-500">{iso}</span>
+      <span className="block font-mono text-xs text-fg-subtle">{iso}</span>
     </time>
   );
 }

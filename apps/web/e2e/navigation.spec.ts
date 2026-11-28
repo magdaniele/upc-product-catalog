@@ -1,4 +1,4 @@
-import { expect, STORAGE_STATE, test } from './support/fixtures';
+import { expect, expectHttpError, STORAGE_STATE, test } from './support/fixtures';
 
 /** Rutas: redirección inicial, página 404 e identificadores de producto inexistentes. */
 
@@ -11,6 +11,7 @@ test('con sesión, la raíz lleva al catálogo', async ({ page }) => {
 });
 
 test('una ruta inexistente muestra la página 404 con enlace al catálogo', async ({ page }) => {
+  expectHttpError(404);
   const response = await page.goto('/ruta-que-no-existe');
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible();

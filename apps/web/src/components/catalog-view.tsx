@@ -8,17 +8,7 @@ import type { Product } from '@/lib/types';
 import type { Resource } from '@/lib/use-api-resource';
 import { useApiResource } from '@/lib/use-api-resource';
 import { DeleteProductDialog, type DeleteOutcome } from './delete-product-dialog';
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  LayersIcon,
-  PackageIcon,
-  PlusIcon,
-  RefreshIcon,
-  SearchIcon,
-  TagIcon,
-  XIcon,
-} from './icons';
+import { ChevronLeftIcon, ChevronRightIcon, PackageIcon, PlusIcon, RefreshIcon, SearchIcon, XIcon } from './icons';
 import { ProductTable } from './product-table';
 import { canManageProducts, useSession } from './session-context';
 import { TableSkeleton } from './skeletons';
@@ -228,24 +218,22 @@ export function CatalogView() {
         </Alert>
       )}
 
-      <section aria-label="Resumen del catálogo" className="grid grid-cols-3 gap-3 sm:gap-4">
+      {/* El total de productos pesa más: primera columna más ancha desde sm. */}
+      <section aria-label="Resumen del catálogo" className="grid grid-cols-3 gap-2 sm:grid-cols-[1.3fr_1fr_1fr] sm:gap-3">
         <StatTile
           label="Productos"
-          icon={<PackageIcon className="size-5" />}
           status={tileStatus(products)}
           value={products.status === 'success' ? all.length : null}
           hint={lastChange ? `Último cambio: ${formatDate(lastChange)}` : 'Sin productos registrados'}
         />
         <StatTile
           label="Categorías"
-          icon={<TagIcon className="size-5" />}
           status={tileStatus(categories)}
           value={categories.status === 'success' ? categories.data.length : null}
           hint={categories.status === 'success' ? categories.data.map((item) => item.code).join(' · ') : undefined}
         />
         <StatTile
           label="Subcategorías"
-          icon={<LayersIcon className="size-5" />}
           status={tileStatus(categories)}
           value={subcategoryCount}
           hint={
@@ -259,9 +247,9 @@ export function CatalogView() {
       <section
         id="catalog-results"
         aria-label="Listado de productos"
-        className="scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        className="scroll-mt-24 overflow-hidden rounded-xl border border-line bg-surface shadow-panel"
       >
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line px-3 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
           <SearchBox value={query} onChange={changeQuery} />
           {products.status === 'success' && all.length > 0 && (
             <CategoryFilter
@@ -292,7 +280,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (value: strin
       <label htmlFor="catalog-search" className="sr-only">
         Buscar por UPC o descripción
       </label>
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" />
       <input
         id="catalog-search"
         type="search"
@@ -301,14 +289,14 @@ function SearchBox({ value, onChange }: { value: string; onChange: (value: strin
         placeholder="Buscar por UPC o descripción"
         autoComplete="off"
         spellCheck={false}
-        className="block h-10 w-full rounded-lg border-0 bg-white pr-9 pl-9 text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-600 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+        className="block h-10 w-full rounded-lg border border-control bg-canvas pr-9 pl-9 text-sm text-fg-strong transition placeholder:text-fg-subtle focus:border-accent focus:ring-3 focus:ring-accent/25 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Limpiar búsqueda"
-          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-fg-subtle hover:bg-overlay hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-accent"
         >
           <XIcon />
         </button>
@@ -331,17 +319,24 @@ function CategoryFilter({
   onChange: (code: string | null) => void;
 }) {
   return (
-    <div role="group" aria-label="Filtrar por categoría" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-0.5">
-      <FilterChip label="Todas" count={total} active={selected === null} onClick={() => onChange(null)} />
-      {codes.map((code) => (
-        <FilterChip
-          key={code}
-          label={code}
-          count={counts.get(code) ?? 0}
-          active={selected === code}
-          onClick={() => onChange(code)}
-        />
-      ))}
+    // Control segmentado; en pantallas estrechas se desplaza dentro de su propia fila.
+    <div className="-mx-1 overflow-x-auto px-1 py-1">
+      <div
+        role="group"
+        aria-label="Filtrar por categoría"
+        className="flex w-max gap-0.5 rounded-lg border border-line bg-canvas p-0.5"
+      >
+        <FilterChip label="Todas" count={total} active={selected === null} onClick={() => onChange(null)} />
+        {codes.map((code) => (
+          <FilterChip
+            key={code}
+            label={code}
+            count={counts.get(code) ?? 0}
+            active={selected === code}
+            onClick={() => onChange(code)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -364,17 +359,12 @@ function FilterChip({
       aria-label={`${label}: ${formatCount(count)} ${count === 1 ? 'producto' : 'productos'}`}
       onClick={onClick}
       className={cx(
-        'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium ring-1 transition-colors ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600',
-        active ? 'bg-indigo-600 text-white ring-indigo-600' : 'bg-white text-slate-700 ring-slate-300 hover:bg-slate-50',
+        'inline-flex h-8 shrink-0 items-center gap-2 rounded-md border px-2.5 text-sm font-medium outline-accent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+        active ? 'border-accent-line bg-accent-soft text-accent' : 'border-transparent text-fg-muted hover:bg-raised hover:text-fg',
       )}
     >
       {label}
-      <span
-        className={cx(
-          'rounded-full px-1.5 text-xs tabular-nums',
-          active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500',
-        )}
-      >
+      <span className={cx('font-mono text-xs tabular-nums', active ? 'text-accent' : 'text-fg-subtle')}>
         {formatCount(count)}
       </span>
     </button>
@@ -399,14 +389,14 @@ function Pagination({
   return (
     <nav
       aria-label="Paginación del catálogo"
-      className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 border-t border-line px-4 py-3 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between"
     >
       <p>
         Mostrando{' '}
-        <span className="font-medium text-slate-900 tabular-nums">
+        <span className="font-medium text-fg-strong tabular-nums">
           {from}–{to}
         </span>{' '}
-        de <span className="font-medium text-slate-900 tabular-nums">{formatCount(total)}</span>{' '}
+        de <span className="font-medium text-fg-strong tabular-nums">{formatCount(total)}</span>{' '}
         {total === 1 ? 'producto' : 'productos'}
       </p>
       {pageCount > 1 && (

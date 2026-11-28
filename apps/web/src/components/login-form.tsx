@@ -148,7 +148,7 @@ function LoginForm() {
             onClick={() => setShowPassword((visible) => !visible)}
             aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             aria-pressed={showPassword}
-            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-fg-subtle hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-accent"
           >
             {showPassword ? <EyeOffIcon /> : <EyeIcon />}
           </button>
@@ -159,7 +159,7 @@ function LoginForm() {
         {submitting ? 'Ingresando…' : 'Ingresar'}
       </Button>
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-xs text-fg-subtle">
         API: <span className="font-mono">{apiUrl || 'sin configurar'}</span>
       </p>
     </form>

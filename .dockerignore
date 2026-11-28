@@ -1,0 +1,13 @@
+# Contexto de construcción de apps/api/Dockerfile (la raíz del repositorio).
+# Fuera: dependencias y compilados del equipo anfitrión, que pueden ser de otro sistema
+# operativo, y archivos de entorno, que la imagen no debe llevar.
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/test-results
+**/playwright-report
+apps/api/src/generated
+**/.env
+**/.env.*
+.git

@@ -1,8 +1,8 @@
 # Arquitectura del backend (`apps/api`)
 
-> **Estado:** Propuesta aprobada conceptualmente en la revisión del 2026-11-27, con los ajustes de esa revisión. Cada ADR pasa a *Aceptada* cuando se implementa.
-> **Fecha:** 2026-11-27 (incluye la revisión).
-> Las decisiones se registran como ADR en [`docs/decisions/`](decisions/README.md). Mientras una ADR esté en estado *Propuesta*, la estructura descrita aquí es el objetivo y **todavía no se ha aplicado al código**.
+> **Estado:** Implementada. Se aprobó en la revisión del 2026-11-27 y las ADR 0001 a 0007 están aceptadas. Las diferencias con lo previsto se indican en cada sección.
+> **Fecha:** 2026-11-27 (incluye la revisión y la actualización tras la implementación).
+> Las decisiones se registran como ADR en [`docs/decisions/`](decisions/README.md).
 
 ## 1. Contexto
 
@@ -39,22 +39,26 @@ API REST de la prueba técnica *Catálogo de Productos UPC*. Carga `data/product
 
 ```text
 apps/api/
-├── prisma/                     # schema.prisma (modelo de HU-01) y migrations/
+├── prisma/                     # schema.prisma y 3 migraciones: catálogo, cuarentena y usuarios
 ├── prisma7.config.ts           # configuración del CLI de Prisma 7.10
-├── .env / .env.example         # DATABASE_URL (.env no se versiona)
+├── Dockerfile                  # imagen del servicio opcional `api` de docker-compose.yml (HU-E2)
+├── .env / .env.example         # .env con valores de demostración, versionado (§7.2)
 ├── src/
-│   ├── main.ts                 # bootstrap: shutdown hooks y manejo de errores de arranque
-│   ├── app.module.ts           # ConfigModule global + PrismaModule
-│   ├── app.controller.ts       # andamiaje del CLI ("Hello World"), con su spec
+│   ├── main.ts                 # entrada HTTP: CORS, shutdown hooks y manejo de errores de arranque
+│   ├── load.ts                 # entrada CLI de la carga inicial (ADR-0007)
+│   ├── app.module.ts           # compone los módulos, el ValidationPipe y el filtro global
+│   ├── app.controller.ts       # andamiaje del CLI ("Hello World"), con su spec (§5)
 │   ├── app.service.ts
-│   ├── prisma/                 # PrismaModule + PrismaService (validado en Windows)
+│   ├── prisma/                 # PrismaModule + PrismaService
+│   ├── shared/                 # código transversal: domain/ y presentation/ (§7.1)
+│   ├── modules/                # auth, catalog-import, categories, health, products y subcategories
 │   └── generated/prisma/       # cliente generado (ignorado por git; se crea en postinstall)
-└── test/app.e2e-spec.ts        # e2e del andamiaje
+└── test/                       # e2e con Supertest: app.e2e-spec.ts y health.e2e-spec.ts
 ```
 
-- En la raíz están `docker-compose.yml` (PostgreSQL 16 y Adminer opcional), `data/productos.csv`, `docs/` (esta documentación), `ia/` (todavía sin contenido) y `apps/web` (sin cambios).
-- Lo único ya decidido e implementado es la persistencia con Prisma 7.10.1 ([ADR-0003](decisions/0003-persistencia-prisma-7.md), *Aceptada*).
-- El modelo de HU-01 (`categories`, `subcategories` y `products`) y su primera migración ya existen. Todavía no hay módulos funcionales.
+- En la raíz están `docker-compose.yml` (PostgreSQL 16, Adminer opcional y la API opcional del perfil `app`), `data/productos.csv`, `docs/` (esta documentación), `ia/` (uso de IA) y `apps/web` (Front Next.js 16, con su suite E2E de Playwright).
+- Están implementadas las historias obligatorias (HU-01 a HU-04) y los extras HU-E1, HU-E2 y HU-E3. El servicio `api` de Docker Compose, que usa `/health` como healthcheck, lo verificó el candidato con Docker en Windows (§13.1).
+- Diferencias con lo previsto: no existe `src/config/` (§7.2), el andamiaje `AppController` sigue en su sitio (§5) y las reglas de ESLint por capa de ADR-0002 no se añadieron (§4.3).
 
 ## 3. Estilo: monolito modular
 
@@ -104,16 +108,16 @@ flowchart LR
 - Application solo usa del framework los decoradores de inyección de `@nestjs/common` (`@Injectable`, `@Inject`).
 - Solo `src/prisma/` y las carpetas `infrastructure/` importan el cliente generado (`src/generated/prisma`). Los controladores nunca devuelven modelos de Prisma.
 - Si una capa no tiene contenido, se omite: no se crean capas, carpetas ni archivos vacíos (por ejemplo, `categories` no tiene `domain/`).
-- Se propone reforzar estas reglas con `no-restricted-imports` de ESLint, que ya está instalado (acciones de ADR-0002).
+- Reforzar estas reglas con `no-restricted-imports` de ESLint sigue pendiente (acción 2 de ADR-0002). Se comprobaron a mano el 2026-11-27: ninguna capa importa lo que no le corresponde.
 
-## 5. Estructura de carpetas propuesta
+## 5. Estructura de carpetas
 
 ```text
 apps/api/src/
 ├── main.ts                     # entrada HTTP
 ├── load.ts                     # entrada CLI de la carga: compone catalog-import y auth
 ├── app.module.ts               # solo compone módulos
-├── config/                     # validación y lectura tipada de variables de entorno
+├── config/                     # prevista para validar la configuración; no se creó (§7.2)
 ├── prisma/                     # (existente) PrismaModule + PrismaService
 ├── generated/prisma/           # (existente, ignorado) cliente de Prisma
 ├── shared/
@@ -130,7 +134,7 @@ apps/api/src/
     ├── subcategories/          # application/ + infrastructure/ + presentation/
     ├── auth/                   # domain/ + application/ + infrastructure/ + presentation/
     ├── catalog-import/         # HU-01: domain/ + application/ + infrastructure/ (ADR-0007)
-    └── health/                 # HU-E2, opcional
+    └── health/                 # HU-E2: application/ + infrastructure/ + presentation/
 ```
 
 **Convenciones:**
@@ -139,11 +143,11 @@ apps/api/src/
 - Los identificadores de código van en inglés; los mensajes al usuario y la documentación, en español.
 - Cada carpeta se crea cuando recibe su primer archivo con contenido: no hay capas, carpetas ni archivos vacíos.
 
-**Cambios estructurales previstos (aprobados conceptualmente; se aplican al implementar cada ADR):**
-1. Crear `src/config/`, `src/shared/` y `src/modules/` a medida que tengan contenido.
-2. Mantener `src/prisma/` donde está. Ya está validado, y moverlo solo cambiaría rutas de import.
-3. Eliminar el andamiaje `AppController`/`AppService` (con su spec) cuando exista el módulo `health`, y adaptar `test/app.e2e-spec.ts`.
-4. Añadir `src/load.ts` al implementar la carga inicial.
+**Cambios estructurales previstos y su estado:**
+1. Crear `src/shared/` y `src/modules/` a medida que tengan contenido. Hecho. `src/config/` no se creó.
+2. Mantener `src/prisma/` donde está. Hecho.
+3. Eliminar el andamiaje `AppController`/`AppService` (con su spec) cuando exista el módulo `health`. Pendiente: el módulo `health` ya existe, pero retirar el andamiaje eliminaría una prueba existente, así que queda para una decisión explícita.
+4. Añadir `src/load.ts` al implementar la carga inicial. Hecho.
 
 ## 6. Módulos
 
@@ -154,7 +158,7 @@ apps/api/src/
 | `subcategories` | Consulta de subcategorías de una categoría y su alta idempotente para la carga | `GET /categories/:categoryCode/subcategories` | A·I·P | `SubcategoriesService` | `categories` |
 | `auth` | Login, JWT HS256 con el rol, guards globales y usuarios | `GET /auth/login` | D·A·I·P | Provisión de usuarios (la usa `src/load.ts`) | — |
 | `catalog-import` | Carga inicial idempotente del CSV (HU-01) | — (la ejecuta `src/load.ts`) | D·A·I | `CatalogImportService` | `products`, `categories`, `subcategories` |
-| `health` (opcional) | Estado de la API y de la base de datos (HU-E2) | `GET /health` | A·I·P | — | — |
+| `health` | Estado de la API y de la base de datos (HU-E2) | `GET /health` (público) | A·I·P | — | — |
 
 D = Domain, A = Application, I = Infrastructure, P = Presentation.
 
@@ -163,7 +167,7 @@ D = Domain, A = Application, I = Infrastructure, P = Presentation.
 - **auth** no tiene un módulo `users` aparte: los usuarios solo existen para autenticarse y la administración de usuarios está fuera del alcance.
 - **catalog-import** procesa todas las filas: las clasifica con sus reglas de lectura del CSV y con el value object `Upc` de `products`, y registra las válidas mediante los casos de uso de aplicación de `categories`, `subcategories` y `products`. Así aplica las mismas reglas que la API y no escribe en tablas ajenas: solo es dueño de su tabla de cuarentena ([ADR-0007](decisions/0007-carga-inicial-idempotente.md)). No depende de `auth`, porque es un proceso CLI sin autenticación.
 - **`src/load.ts`** es la entrada CLI. Ejecuta `catalog-import` y después la provisión de usuarios de `auth`, de modo que al terminar la carga existen `admin` y `manager` (HU-01 #6) sin que `catalog-import` dependa de `auth`.
-- **health** usaría el endpoint como healthcheck en Docker Compose (HU-E2). Eso implica contenerizar la API, que es opcional.
+- **health** responde 200 si PostgreSQL contesta a `SELECT 1` en menos de 2 s, y 503 si no. El servicio opcional `api` de Docker Compose (perfil `app`, `apps/api/Dockerfile`) lo usa como healthcheck; el candidato lo verificó con Docker en Windows (§13.1).
 
 ### 6.1 Dependencias entre módulos
 
@@ -198,22 +202,22 @@ Aquí solo va código transversal que usen dos o más módulos y que no contenga
 
 ### 7.2 Configuración (`config/`)
 
-- `ConfigModule` global (ya existe). Se le añadirá una función `validate`, sin dependencias nuevas, que haga fallar el arranque si falta una variable obligatoria o su formato no es válido.
-- Solo `config/`, los `*.module.ts` y la infraestructura leen `ConfigService`. Domain y application reciben los valores ya resueltos por inyección.
+- `ConfigModule` global. La función `validate` prevista, que haría fallar el arranque si falta una variable obligatoria, no se implementó. Aun así, `PrismaService` no arranca sin `DATABASE_URL` y `src/load.ts` comprueba las variables `SEED_*` antes de escribir.
+- Leen `ConfigService` las entradas (`main.ts` y `src/load.ts`), la infraestructura y el filtro global de errores. Domain y application reciben los valores ya resueltos por inyección.
 - Cada app tiene su propio `.env` (`apps/api/.env` y `apps/web/.env*`). El `.env` de la raíz, si existe, solo lo usa Docker Compose.
 
 | Variable | Estado | Uso |
 |---|---|---|
 | `DATABASE_URL` | Existe | Conexión de Prisma (runtime y CLI) |
 | `PORT` | Existe (opcional, 3000) | Puerto HTTP |
-| `JWT_EXPIRES_IN` | Prevista (opcional) | Vacía = sin expiración, como pide el enunciado |
-| `CORS_ORIGIN` | Prevista (opcional) | Orígenes permitidos: `*` por defecto, como pide el enunciado |
-| `CATALOG_CSV_PATH` | Prevista | Ruta del CSV de la carga |
-| `EXPOSE_ERROR_DETAILS` | Prevista | Incluir el detalle técnico en los errores (ADR-0005) |
-| `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_USERNAME` y `SEED_MANAGER_PASSWORD` (nombres tentativos) | Previstas (solo la carga) | Credenciales iniciales de `admin` y `manager`, que provisiona `src/load.ts` sin ponerlas en el código (ADR-0006 y ADR-0007) |
+| `JWT_EXPIRES_IN` | Existe (opcional) | Vacía = sin expiración, como pide el enunciado |
+| `CORS_ORIGIN` | Existe (opcional) | Orígenes permitidos: `*` por defecto, como pide el enunciado |
+| `CATALOG_CSV_PATH` | Existe (opcional) | Ruta del CSV de la carga |
+| `EXPOSE_ERROR_DETAILS` | Existe | Incluir el detalle técnico en los errores (ADR-0005) |
+| `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_USERNAME` y `SEED_MANAGER_PASSWORD` | Existen (solo la carga) | Credenciales iniciales de `admin` y `manager`, que provisiona `src/load.ts` sin ponerlas en el código (ADR-0006 y ADR-0007) |
 
 - **El secreto JWT no es una variable de la API.** Llega en cada request en `X-Jwt-Secret` y lo define el Front (ADR-0006). El `.env.example` del paquete sugiere `JWT_SECRET` y `JWT_EXPIRES_IN=1h` para la API, pero prevalece el enunciado (§7).
-- **`.env` y Git.** Durante el desarrollo los `.env` siguen ignorados por Git. Incluirlos en el repositorio, como exige la prueba, se tratará como una decisión explícita antes de la entrega y solo con credenciales locales desechables.
+- **`.env` y Git.** Se versionan tres `.env` con valores de demostración desechables, como exige la prueba: el de la raíz (Docker Compose), `apps/api/.env` y `apps/web/.env`. Los `.env.local` y cualquier otro `.env.*` siguen ignorados.
 
 ### 7.3 Persistencia con Prisma
 
@@ -224,9 +228,9 @@ Aquí solo va código transversal que usen dos o más módulos y que no contenga
 - Las transacciones se hacen con `$transaction` dentro de infraestructura y nunca cruzan módulos. La carga inicial no necesita una transacción global: valida cada fila antes de escribir y sus escrituras son idempotentes (ADR-0007).
 - El cliente generado va en `src/generated/prisma`, no se versiona y lo regenera `postinstall: prisma generate`. Configuración completa en ADR-0003.
 
-### 7.4 Dependencias previstas
+### 7.4 Dependencias añadidas
 
-Ninguna está instalada todavía. Cada una se instala, con versión exacta, en la tarea que implementa su ADR.
+Todas están instaladas, con versión exacta, desde la tarea que implementó su ADR.
 
 | Paquete | Versión exacta | Para qué | Nota |
 |---|---|---|---|
@@ -237,9 +241,9 @@ Ninguna está instalada todavía. Cada una se instala, con versión exacta, en l
 
 Regla general: no instalar paquetes `@nestjs/*` de la línea 12. Son solo ESM y Jest no puede cargarlos en Node 22; ya pasó con `@nestjs/config`.
 
-### 7.5 Modelo de datos propuesto
+### 7.5 Modelo de datos
 
-Aprobado conceptualmente en la revisión del 2026-11-27. `categories`, `subcategories` y `products` están en la migración `20261127233441_create_catalog_model`, y la cuarentena (`catalog_quarantine`), en `20261127235435_create_catalog_quarantine`. `users`, en `20261128001302_create_users`.
+Aprobado en la revisión del 2026-11-27 e implementado. `categories`, `subcategories` y `products` están en la migración `20261127233441_create_catalog_model`, y la cuarentena (`catalog_quarantine`), en `20261127235435_create_catalog_quarantine`. `users`, en `20261128001302_create_users`.
 
 | Tabla (módulo dueño) | Columnas principales | Restricciones |
 |---|---|---|
@@ -277,7 +281,7 @@ sequenceDiagram
   C->>G: POST /products con token y X-Jwt-Secret
   G->>G: token válido y rol admin (401 / 403)
   G->>V: cuerpo del request
-  V->>PC: CreateProductDto válido (400 si no)
+  V->>PC: ProductDto válido (400 si no)
   PC->>PS: create(comando, usuario del token)
   PS->>L: existe la categoría y la subcategoría le pertenece (400)
   PS->>R: UPC ya registrado (409)
@@ -306,7 +310,7 @@ Las validaciones se hacen en tres niveles y cada regla vive en uno solo ([ADR-00
 ## 10. Errores
 
 - Domain y application lanzan `DomainError` sin saber nada de HTTP. Un filtro global en `shared/presentation` los traduce a 400, 401, 404 o 409. Las `HttpException` de Nest (validación y guards) pasan sin cambios, y cualquier otro error se convierte en 500.
-- El formato de respuesta es único: `{ statusCode, error, message, path, timestamp }`. El campo `detail` depende de la política pendiente en ADR-0005.
+- El formato de respuesta es único: `{ statusCode, error, message, path, timestamp }`. El campo `detail`, con el mensaje técnico completo, se añade a los 500 solo si `EXPOSE_ERROR_DETAILS=true` (ADR-0005, opción B). El `.env` versionado de la API lo activa para la evaluación.
 - Los logs nunca incluyen contraseñas, tokens, el secreto ni la URL de conexión.
 
 ## 11. Seguridad (resumen de ADR-0006)
@@ -328,7 +332,7 @@ Las validaciones se hacen en tres niveles y cada regla vive en uno solo ([ADR-00
 
 ## 12. Convenciones de la API
 
-- Rutas y verbos exactamente como en el enunciado, porque son el contrato con el evaluador. Además se admite `DELETE /products/:id` como alternativa al borrado por GET.
+- Rutas y verbos exactamente como en el enunciado, porque son el contrato con el evaluador. Además se admite `DELETE /products/:id` como alternativa al borrado por GET, y `GET /health` (HU-E2) es público.
 - El `:id` de un producto es su UUID interno. El `Id` del CSV no se usa en las rutas.
 - `dateAdded`, `updatedDate`, `addedBy` y `modifiedBy` los fija el servidor. Si el Front los envía, se descartan, y la respuesta devuelve los valores registrados.
 - JSON en camelCase: `upcDescription`, `upcCode`, `categoryCode`, `subCategoryCode`, `dateAdded`, `updatedDate`, `addedBy` y `modifiedBy`.
@@ -341,14 +345,23 @@ Las validaciones se hacen en tres niveles y cada regla vive en uno solo ([ADR-00
 |---|---|---|
 | Unitarias de dominio | `Upc` e invariantes de `Product` | Jest, sin Nest ni base de datos |
 | Unitarias de aplicación | Reglas de `ProductsService` y login | Jest con dobles en memoria de los puertos |
-| Guards | 401 sin token, sin `X-Jwt-Secret` o con un token firmado con otro secreto; token en body o Bearer; 403 del manager en escrituras | Jest con un `ExecutionContext` simulado |
+| Guards | 401 sin token, sin `X-Jwt-Secret` o con un token firmado con otro secreto; token en body o Bearer; 403 del manager en escrituras | Supertest en `test/app.e2e-spec.ts`. `TokenExtractor` y `JwtSecretPolicy` tienen además pruebas unitarias |
 | Carga | Clasificación de las filas anómalas del CSV e idempotencia (dos ejecuciones, mismo estado) | Jest: la clasificación sin base de datos y la idempotencia contra PostgreSQL |
 | Modelo de datos | Migraciones, tipos, restricciones y relaciones (`src/prisma/catalog-schema.spec.ts`) | Jest contra PostgreSQL, en un esquema temporal que se elimina al terminar |
-| e2e | Contrato HTTP de punta a punta | Supertest contra la app con el PostgreSQL de Docker (estrategia de datos pendiente) |
+| Salud | `HealthService` y el indicador de PostgreSQL: arriba, conexión rechazada y tiempo agotado | Jest con dobles, sin base de datos |
+| e2e | Contrato HTTP de punta a punta, incluido `/health` con la base de datos disponible e inalcanzable | Supertest contra la app, con PostgreSQL en un esquema temporal que se elimina al terminar (`test/support/isolated-database.ts`) |
 
-Con esto se cubren los mínimos de HU-E1: campos obligatorios, UPC único, login y permisos por rol.
+Con esto se cubren los mínimos de HU-E1: campos obligatorios, UPC único, login y permisos por rol. El Front tiene además su propia suite E2E con Playwright (`apps/web/e2e`).
 
 Jest compila con `module: commonjs` (opción `tsconfig` de ts-jest) para que los `import()` dinámicos del cliente de Prisma 7 funcionen sin `--experimental-vm-modules`.
+
+### 13.1 Verificación de la entrega
+
+| Quién y dónde | Qué se verificó |
+|---|---|
+| El candidato, en Windows | Docker Compose con el perfil `app`: los contenedores de PostgreSQL (`prueba-upc-db`) y de la API (`prueba-upc-api`) en estado `healthy`, y `GET /health` con `status: ok`, `api: up` y `database: up`, que confirma la conexión de la API con PostgreSQL. También la suite Playwright completa, incluidas las comparaciones `@visual`, cuyas referencias son de Windows |
+| La auditoría, en un clon limpio de Linux con los archivos que se publican y PostgreSQL 16 sin Docker | `pnpm install --frozen-lockfile`; las tres migraciones sobre una base vacía; la carga dos veces (120 filas = 109 productos + 11 en cuarentena, sin cambios en la segunda); lint, typecheck y build de la API y del Front; pruebas unitarias y E2E de la API; la suite Playwright sin las pruebas `@visual` |
+| No lo ejecutó la auditoría | Docker Compose (ni la imagen ni los contenedores), `pnpm db:migrate` con el CLI de Prisma y las pruebas `@visual`. En su entorno no se podía descargar el motor de migraciones de Prisma, así que aplicó las tres migraciones con `psql` |
 
 ## 14. Lo que no se introduce
 
@@ -358,21 +371,23 @@ Microservicios, CQRS o event sourcing, bus de eventos o colas, Redis o caché, r
 
 | # | Decisión | Estado | ADR |
 |---|---|---|---|
-| 1 | Monolito modular con los seis módulos de la sección 6 | Aprobada conceptualmente | [0001](decisions/0001-monolito-modular.md) |
-| 2 | `categories` y `subcategories` como módulos separados | Aprobada conceptualmente | [0001](decisions/0001-monolito-modular.md) |
-| 3 | Hexagonal ligera, sin capas ni archivos vacíos, con refuerzo de ESLint | Aprobada conceptualmente | [0002](decisions/0002-capas-hexagonal-ligera.md) |
+| 1 | Monolito modular con los seis módulos de la sección 6 | Aceptada (implementada) | [0001](decisions/0001-monolito-modular.md) |
+| 2 | `categories` y `subcategories` como módulos separados | Aceptada (implementada) | [0001](decisions/0001-monolito-modular.md) |
+| 3 | Hexagonal ligera, sin capas ni archivos vacíos, con refuerzo de ESLint | Aceptada (implementada; el refuerzo de ESLint sigue pendiente) | [0002](decisions/0002-capas-hexagonal-ligera.md) |
 | 4 | Persistencia con Prisma 7.10.1 | Aceptada (implementada) | [0003](decisions/0003-persistencia-prisma-7.md) |
-| 5 | Validación en tres niveles, sin rechazo por dígito verificador | Aprobada conceptualmente | [0004](decisions/0004-validacion-en-tres-niveles.md) |
-| 6 | Errores de dominio y filtro global | Aprobada conceptualmente; la política del campo `detail` sigue pendiente | [0005](decisions/0005-errores-de-dominio-y-filtro-global.md) |
-| 7 | Contrato literal de autenticación, con auditoría fijada por el servidor, token en body o Bearer y `DELETE` como alternativa | Aprobada conceptualmente | [0006](decisions/0006-autenticacion-y-politicas-del-enunciado.md) |
-| 8 | Carga por CLI con casos de uso de aplicación, todas las filas procesadas, cuarentena, primera fila válida por UPC e idempotencia | Aprobada conceptualmente | [0007](decisions/0007-carga-inicial-idempotente.md) |
-| 9 | Modelo de datos de la sección 7.5 | Aprobado conceptualmente | — |
-| 10 | Dependencias de la sección 7.4 | Se instalan al implementar la ADR correspondiente | — |
-| 11 | `.env` ignorado por Git durante el desarrollo | Decidido | — |
+| 5 | Validación en tres niveles, sin rechazo por dígito verificador | Aceptada (implementada) | [0004](decisions/0004-validacion-en-tres-niveles.md) |
+| 6 | Errores de dominio y filtro global | Aceptada (implementada; opción B para el campo `detail`) | [0005](decisions/0005-errores-de-dominio-y-filtro-global.md) |
+| 7 | Contrato literal de autenticación, con auditoría fijada por el servidor, token en body o Bearer y `DELETE` como alternativa | Aceptada (implementada) | [0006](decisions/0006-autenticacion-y-politicas-del-enunciado.md) |
+| 8 | Carga por CLI con casos de uso de aplicación, todas las filas procesadas, cuarentena, primera fila válida por UPC e idempotencia | Aceptada (implementada) | [0007](decisions/0007-carga-inicial-idempotente.md) |
+| 9 | Modelo de datos de la sección 7.5 | Implementado | — |
+| 10 | Dependencias de la sección 7.4 | Instaladas | — |
+| 11 | `.env` ignorado por Git durante el desarrollo | Sustituida: desde la auditoría final se versionan tres `.env` de demostración (§7.2) | — |
 
-Cada ADR en *Propuesta* pasa a *Aceptada* cuando se implementa.
+Todas las ADR están aceptadas.
+
+**Resueltos tras la implementación:** los `.env` de demostración se versionan (§7.2) y el campo `detail` sigue la opción B de ADR-0005, activada en el `.env` de la API.
 
 **Pendientes de una decisión explícita:**
-- Incluir `.env` en el repositorio antes de la entrega, como exige la prueba, y solo con credenciales locales desechables.
 - Cualquier mitigación de ADR-0006 que cambie el contrato: secreto del servidor, hash de contraseñas, login por POST, expiración o mensaje de login genérico.
-- La política del campo `detail` de ADR-0005 (HU-02 #10). Se relaciona con la decisión sobre el `.env`: con la opción recomendada en esa ADR, el flag tiene que quedar activado en el entorno del evaluador.
+- Retirar el andamiaje `AppController`/`AppService` y su prueba (§5).
+- Las reglas de ESLint por capa (acción 2 de ADR-0002) y la validación de configuración (§7.2).

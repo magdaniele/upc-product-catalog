@@ -61,18 +61,18 @@ export function ConfirmDialog({
           onCancel();
         }
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-0 text-slate-900 shadow-2xl ring-1 ring-slate-900/10 backdrop:bg-slate-900/50"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-popover p-0 text-fg shadow-overlay ring-1 ring-line-strong backdrop:bg-scrim"
     >
       <div className="p-6">
         <div className="flex gap-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
             <AlertTriangleIcon className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-base font-semibold text-slate-900">
+            <h2 id={titleId} className="text-base font-semibold text-fg-strong">
               {title}
             </h2>
-            <div className="mt-2 space-y-3 text-sm text-slate-600">{children}</div>
+            <div className="mt-2 space-y-3 text-sm text-fg-muted">{children}</div>
           </div>
         </div>
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

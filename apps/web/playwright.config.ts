@@ -24,7 +24,9 @@ export default defineConfig({
       stylePath: path.join(__dirname, 'e2e', 'support', 'screenshot.css'),
     },
   },
-  // Las capturas de referencia dependen de las fuentes del sistema: una por plataforma.
+  // Las capturas de referencia dependen de las fuentes del sistema: una por plataforma. Solo se
+  // crean o actualizan a propósito, tras revisarlas: `pnpm --filter web test:e2e:snapshots`.
+  updateSnapshots: 'none',
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFileName}/{arg}-{projectName}-{platform}{ext}',
   reporter: [['list'], ['html', { open: 'never' }]],
   globalSetup: './e2e/global-setup.ts',

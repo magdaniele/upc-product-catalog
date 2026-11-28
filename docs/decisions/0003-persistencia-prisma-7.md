@@ -27,7 +27,7 @@
    - `onModuleDestroy` ejecuta `$disconnect()`.
    - `main.ts` activa `enableShutdownHooks()`.
 6. **El cliente generado no se versiona:** `postinstall: prisma generate` lo regenera.
-7. **Las migraciones se gestionarán con `prisma migrate`** en `apps/api/prisma/migrations`. Todavía no se ha creado ninguna.
+7. **Las migraciones se gestionarán con `prisma migrate`** en `apps/api/prisma/migrations`. Hoy hay tres (ver la acción 2).
 
 Las reglas sobre quién puede usar el cliente (solo `src/prisma` y las carpetas `infrastructure/`) están en ADR-0002.
 
@@ -106,5 +106,5 @@ Prisma 7.10.1 es la única opción estable y actual que, con la configuración a
 ## Acciones
 
 1. [x] Integrar y validar Prisma en Windows.
-2. [ ] Crear los modelos y la primera migración (tarea de modelo de datos).
+2. [x] Crear los modelos y la primera migración (tarea de modelo de datos). Hay tres migraciones: `create_catalog_model`, `create_catalog_quarantine` y `create_users`.
 3. [ ] Revisar `npm view @prisma/config dependencies.effect` antes de cada actualización.
