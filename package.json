@@ -7,6 +7,7 @@
     "dev:web": "pnpm --filter web run dev",
     "build:api": "pnpm --filter api run build",
     "build:web": "pnpm --filter web run build",
+    "test:e2e": "pnpm --filter web test:e2e",
     "db:migrate": "pnpm --filter api run db:migrate",
     "catalog:load": "pnpm --filter api run catalog:load"
   },

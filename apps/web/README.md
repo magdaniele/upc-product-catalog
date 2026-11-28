@@ -19,6 +19,27 @@ Next.js incrusta las variables `NEXT_PUBLIC_*` al compilar: tras cambiarlas, rei
 - `pnpm build:web`: compilación de producción; `pnpm --filter web start` la sirve en el puerto 3001.
 - `pnpm --filter web lint`.
 
+## Pruebas E2E (Playwright)
+
+La suite de `e2e/` prueba el Front contra la API y PostgreSQL reales.
+
+Requisitos:
+
+- PostgreSQL en marcha (`docker compose up -d`), con las migraciones aplicadas y la carga inicial hecha (`pnpm db:migrate` y `pnpm catalog:load`).
+- El navegador de Playwright instalado una sola vez: `pnpm --filter web exec playwright install chromium`.
+
+Comandos:
+
+- `pnpm test:e2e` (desde la raíz): ejecuta la suite. Si la API (3000) y el Front (3001) ya están levantados, los reutiliza; si no, los inicia, compilando antes el Front. La prueba del error 500 (HU-02 #10) deja en el log de la API una traza esperada.
+- `pnpm --filter web test:e2e:snapshots`: crea o actualiza las capturas de referencia de `e2e/__screenshots__`. Dependen de las fuentes del sistema, así que hay una por plataforma: en un sistema nuevo, genéralas, revísalas y después versiónalas.
+- `pnpm --filter web typecheck`: TypeScript sin emitir archivos.
+
+Datos:
+
+- Las pruebas solo crean productos con los UPC reservados `000000999901` a `000000999904` y la marca `[E2E]`, y los borran al terminar.
+- Al empezar y al terminar comparan una huella de productos, categorías y subcategorías: si los datos originales cambian, la ejecución falla.
+- Las credenciales salen de `SEED_*` en `apps/api/.env` (o de `E2E_ADMIN_*` y `E2E_MANAGER_*`). La URL de la API y el secreto salen de `apps/web/.env.local`.
+
 ## Decisiones
 
 - Todas las peticiones pasan por `src/lib/api.ts`: añade `X-Jwt-Secret`, envía el token en `Authorization: Bearer` en los GET y en el campo `token` del body al crear, editar y eliminar (HU-02 #9), y normaliza los errores de la API.

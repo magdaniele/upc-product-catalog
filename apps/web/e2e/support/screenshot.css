@@ -1,0 +1,5 @@
+/* Se aplica solo al tomar capturas de referencia: oculta lo efímero o ajeno a la interfaz. */
+nextjs-portal,
+[aria-live='polite'] {
+  visibility: hidden !important;
+}
